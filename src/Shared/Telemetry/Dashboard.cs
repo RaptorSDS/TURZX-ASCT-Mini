@@ -33,7 +33,7 @@ internal sealed class Dashboard : IDisposable
 
     private readonly ShipImages ships;
     private readonly FontFamily family;
-    private readonly Font small, label, value, big, title, chip;
+    private readonly Font small, label, value, big, title, chip, chipSmall;
 
     public Dashboard(string? shipsFolder)
     {
@@ -42,6 +42,7 @@ internal sealed class Dashboard : IDisposable
             .Select(TryFamily).FirstOrDefault(f => f is not null) ?? FontFamily.GenericSansSerif;
         small = new Font(family, 8.5f, FontStyle.Regular, GraphicsUnit.Point);
         chip = new Font(family, 9f, FontStyle.Bold, GraphicsUnit.Point);
+        chipSmall = new Font(family, 7.5f, FontStyle.Bold, GraphicsUnit.Point);
         label = new Font(family, 9.5f, FontStyle.Regular, GraphicsUnit.Point);
         value = new Font(family, 12f, FontStyle.Bold, GraphicsUnit.Point);
         big = new Font(family, 20f, FontStyle.Bold, GraphicsUnit.Point);
@@ -143,10 +144,7 @@ internal sealed class Dashboard : IDisposable
 
         // Status chips.
         int x = 8;
-        x = Chip(g, x, 260, "GEAR " + (Str(v, "gear") ?? "-"), Str(v, "gear") == "DOWN" ? Good : Dim, dimmed);
-        x = Chip(g, x, 260, "LIGHT", Bool(v, "lights") == true ? Accent : Dim, dimmed);
-        Chip(g, x, 260, Bool(v, "coupled") == false ? "DECOUPL." : "COUPLED", Bool(v, "coupled") == false ? Warn : Dim, dimmed);
-        SecondChipRow(g, v, 8, 280, dimmed);
+        ChipRow(g, v, x, 266, Width - 8, dimmed);
 
         // Warning lights.
         // Warning lights: major (red, with "!") first, then minor ones in amber, like the cockpit shows them.
@@ -158,14 +156,14 @@ internal sealed class Dashboard : IDisposable
             if (major.Length > 0)
             {
                 string text = Fit(g, "! " + major, value, 304);
-                DrawText(g, text, value, Bad, wx, 300);
+                DrawText(g, text, value, Bad, wx, 292);
                 wx += g.MeasureString(text, value).Width + 6;   // GDI+ drops a trailing space, so add the gap by hand
             }
             if (minor.Length > 0 && wx < 300)
-                DrawText(g, Fit(g, minor, value, (int)(312 - wx)), value, Warn, wx, 300);
+                DrawText(g, Fit(g, minor, value, (int)(312 - wx)), value, Warn, wx, 292);
         }
         else
-            DrawText(g, Str(v, "maker") is { Length: > 0 } maker ? Fit(g, maker.ToUpperInvariant(), small, 304) : "", small, Dim, 8, 303);
+            DrawText(g, Str(v, "maker") is { Length: > 0 } maker ? Fit(g, maker.ToUpperInvariant(), small, 304) : "", small, Dim, 8, 296);
     }
 
     /// <summary>4.10 sends the entity name, e.g. GLSN_Shiv_927340982679: drop the maker code and the id -> "Shiv".</summary>
@@ -221,10 +219,7 @@ internal sealed class Dashboard : IDisposable
         HBar(g, 124, 204, 110, "HULL", Frac(v, "hull"), dimmed);
 
         int x = 6;
-        x = Chip(g, x, 238, "GEAR " + (Str(v, "gear") ?? "-"), Str(v, "gear") == "DOWN" ? Good : Dim, dimmed);
-        x = Chip(g, x, 238, "LIGHT", Bool(v, "lights") == true ? Accent : Dim, dimmed);
-        Chip(g, x, 238, Bool(v, "coupled") == false ? "DECOUPL." : "COUPLED", Bool(v, "coupled") == false ? Warn : Dim, dimmed);
-        SecondChipRow(g, v, 6, 262, dimmed);
+        ChipRow(g, v, x, 244, w - 4, dimmed);
 
         string major = Str(v, "warnings_major") ?? "";
         string minor = Str(v, "warnings_minor") ?? (major.Length == 0 ? Str(v, "warnings") ?? "" : "");
@@ -234,14 +229,14 @@ internal sealed class Dashboard : IDisposable
             if (major.Length > 0)
             {
                 string text = Fit(g, "! " + major, value, w - 12);
-                DrawText(g, text, value, Bad, wx, 290);
+                DrawText(g, text, value, Bad, wx, 276);
                 wx += g.MeasureString(text, value).Width + 6;   // GDI+ drops a trailing space, so add the gap by hand
             }
             if (minor.Length > 0 && wx < w - 20)
-                DrawText(g, Fit(g, minor, value, (int)(w - 6 - wx)), value, Warn, wx, 290);
+                DrawText(g, Fit(g, minor, value, (int)(w - 6 - wx)), value, Warn, wx, 276);
         }
         else
-            DrawText(g, Str(v, "maker") is { Length: > 0 } maker ? Fit(g, maker.ToUpperInvariant(), small, w - 12) : "", small, Dim, 6, 294);
+            DrawText(g, Str(v, "maker") is { Length: > 0 } maker ? Fit(g, maker.ToUpperInvariant(), small, w - 12) : "", small, Dim, 6, 280);
     }
 
     private void DrawPilotWide(Graphics g, IReadOnlyDictionary<string, object> v)
@@ -365,8 +360,9 @@ internal sealed class Dashboard : IDisposable
     /// Status chip. Active (a colour other than Dim): filled in that colour with black bold text, readable at low
     /// backlight. Inactive: dark panel, light frame and near-white text. Not on board: all dimmed.
     /// </summary>
-    private int Chip(Graphics g, int x, int y, string text, Color color, bool dimmed)
+    private int Chip(Graphics g, int x, int y, string text, Color color, bool dimmed, Font? font = null)
     {
+        Font chip = font ?? this.chip;
         const int h = 18;
         bool active = !dimmed && color != Dim;
         int w = (int)Math.Ceiling(g.MeasureString(text, chip).Width) + 5;
@@ -378,16 +374,36 @@ internal sealed class Dashboard : IDisposable
 
     private static readonly Color ChipText = Color.FromArgb(225, 236, 245);
 
-    /// <summary>Countermeasures, cruise control (the telemetry has no autopilot field), doors open/shut, night vision.</summary>
-    private void SecondChipRow(Graphics g, IReadOnlyDictionary<string, object> v, int x, int y, bool dimmed)
+    /// <summary>
+    /// All status chips in one row: gear, lights, coupled, countermeasures, cruise control (the telemetry has
+    /// no autopilot field), doors, night vision. Long labels when they fit, otherwise short ones.
+    /// The state is in the colour: filled = on / attention, outlined = off.
+    /// </summary>
+    private void ChipRow(Graphics g, IReadOnlyDictionary<string, object> v, int x, int y, int right, bool dimmed)
     {
-        x = Chip(g, x, y, $"CM {Num(v, "decoys", "0")}/{Num(v, "noise", "0")}", Dim, dimmed);
-        x = Chip(g, x, y, "CRUISE", Bool(v, "cruise") == true ? Accent : Dim, dimmed);
+        string? gear = Str(v, "gear");
+        bool decoupled = Bool(v, "coupled") == false;
+        string cm = $"{Num(v, "decoys", "0")}/{Num(v, "noise", "0")}";
         string? doors = Str(v, "doors");
+        var chips = new List<(string Long, string Short, Color Color)>
+        {
+            ("GEAR", "GEAR", gear == "DOWN" ? Good : gear == "MOVING" ? Warn : Dim),
+            ("LIGHT", "LGT", Bool(v, "lights") == true ? Accent : Dim),
+            (decoupled ? "DECPL" : "CPL", decoupled ? "DCPL" : "CPL", decoupled ? Warn : Dim),
+            ("CM " + cm, cm, Dim),
+            ("CRUISE", "CRZ", Bool(v, "cruise") == true ? Accent : Dim),
+        };
         if (doors is "OPENED" or "CLOSED")
-            x = Chip(g, x, y, doors == "OPENED" ? "DOORS OPEN" : Bool(v, "locked") == true ? "DOORS LOCK" : "DOORS SHUT",
-                doors == "OPENED" ? Warn : Dim, dimmed);
-        Chip(g, x, y, "NV", Bool(v, "nightvision") == true ? Good : Dim, dimmed);
+            chips.Add(doors == "OPENED" ? ("DOOR", "DOOR", Warn) : Bool(v, "locked") == true ? ("LOCK", "LOCK", Dim) : ("DOOR", "DOOR", Dim));
+        chips.Add(("NV", "NV", Bool(v, "nightvision") == true ? Good : Dim));
+
+        float RowWidth(bool longLabels, Font font) =>
+            chips.Sum(c => (float)Math.Ceiling(g.MeasureString(longLabels ? c.Long : c.Short, font).Width) + 5 + 3) - 3;
+        // Long labels, else short ones, else short ones in a smaller font.
+        bool useLong = x + RowWidth(true, chip) <= right;
+        Font font = useLong || x + RowWidth(false, chip) <= right ? chip : chipSmall;
+        foreach (var c in chips)
+            x = Chip(g, x, y, useLong ? c.Long : c.Short, c.Color, dimmed, font);
     }
 
     /// <summary>Highest G of this flight, small under the G value.</summary>
@@ -477,6 +493,6 @@ internal sealed class Dashboard : IDisposable
     public void Dispose()
     {
         ships.Dispose();
-        small.Dispose(); label.Dispose(); value.Dispose(); big.Dispose(); title.Dispose(); chip.Dispose();
+        small.Dispose(); label.Dispose(); value.Dispose(); big.Dispose(); title.Dispose(); chip.Dispose(); chipSmall.Dispose();
     }
 }
