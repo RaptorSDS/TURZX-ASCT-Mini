@@ -1,5 +1,6 @@
 using System.Drawing;
 using TURZX.NativeTheme.Runner;
+using TURZX.StarCitizen.Bridge;
 using TURZX.WinUsbDisplay.Studio.NativeTheme;
 
 namespace TURZX.StarCitizen.Mini;
@@ -18,6 +19,7 @@ internal sealed class DisplayOutput : IDisposable
     private readonly AutoResetEvent signal = new(false);
     private readonly Thread thread;
     private DisplaySlot slot;
+    private Size? flexSize;
     private Bitmap? pending;
     private bool restart, brightnessChanged, stopping;
 
@@ -28,6 +30,7 @@ internal sealed class DisplayOutput : IDisposable
     {
         this.name = name;
         this.slot = slot.Copy();
+        flexSize = this.slot.FlexSize();
         thread = new Thread(Run) { IsBackground = true, Name = name };
         thread.Start();
     }
@@ -38,6 +41,7 @@ internal sealed class DisplayOutput : IDisposable
         lock (gate)
         {
             slot = settings.Copy();
+            flexSize = slot.FlexSize();
             restart = true;
             pending?.Dispose();   // may still be in the old orientation
             pending = null;
@@ -58,15 +62,27 @@ internal sealed class DisplayOutput : IDisposable
         get { lock (gate) return slot.Landscape; }
     }
 
+    /// <summary>Large USB display with the flexible layout: the picture size to draw; null = the 3.5" screen.</summary>
+    internal Size? FlexSize
+    {
+        get { lock (gate) return flexSize; }
+    }
+
+    /// <summary>Flexible layout: ship, player or both.</summary>
+    internal FlexDashboard.Part Part
+    {
+        get { lock (gate) return slot.Part; }
+    }
+
     /// <summary>The newest screen; the display takes a copy when it is ready for it.</summary>
     internal void Show(Bitmap frame)
     {
         var copy = new Bitmap(frame);
         lock (gate)
         {
-            if (slot.Landscape != frame.Width > frame.Height)
+            if (flexSize is { } size ? frame.Size != size : slot.Landscape != frame.Width > frame.Height)
             {
-                copy.Dispose();   // rendered before the orientation changed
+                copy.Dispose();   // rendered before the orientation or layout changed
                 return;
             }
             pending?.Dispose();

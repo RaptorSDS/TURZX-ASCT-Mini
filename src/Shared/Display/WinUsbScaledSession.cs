@@ -54,6 +54,13 @@ internal sealed class WinUsbScaledSession : INativeThemeDisplaySession
         }
     }
 
+    /// <summary>Native panel size (as the firmware takes frames) for a port name, also when the display is not plugged in.</summary>
+    internal static Size? PanelSize(string? port) =>
+        port is not null && TryParse(port, out ushort productId, out _)
+            && DisplayModel.Known.FirstOrDefault(m => m.ProductId == productId) is { } model
+            ? new Size(model.Width, model.Height)
+            : null;
+
     /// <summary>Menu text for a saved port name, also when the display is not plugged in.</summary>
     internal static string Label(string port)
     {

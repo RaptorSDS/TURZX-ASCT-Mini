@@ -61,11 +61,15 @@ internal sealed class Dashboard : IDisposable
 
     public Bitmap Render(IReadOnlyDictionary<string, object> v) => Render(v, landscape: false);
 
-    public Bitmap Render(IReadOnlyDictionary<string, object> v, bool landscape)
+    /// <param name="scale">Drawn this many times larger (sharp text and lines, e.g. for a tablet in the web server); 1 = display size.</param>
+    public Bitmap Render(IReadOnlyDictionary<string, object> v, bool landscape, float scale = 1f)
     {
-        var bmp = new Bitmap(landscape ? WideWidth : Width, landscape ? WideHeight : Height, PixelFormat.Format32bppArgb);
+        int w = landscape ? WideWidth : Width, h = landscape ? WideHeight : Height;
+        scale = Math.Clamp(scale, 0.5f, 8f);
+        var bmp = new Bitmap((int)Math.Round(w * scale), (int)Math.Round(h * scale), PixelFormat.Format32bppArgb);
         bmp.SetResolution(96, 96);   // plain pixels: readers must not rescale by DPI
         using Graphics g = Graphics.FromImage(bmp);
+        if (scale != 1f) g.ScaleTransform(scale, scale);
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
         g.Clear(Back);
@@ -75,7 +79,7 @@ internal sealed class Dashboard : IDisposable
 
         if (state is "offline" or "menu")
         {
-            DrawOffline(g, state, Str(v, "idle_hint"), bmp.Width, bmp.Height);
+            DrawOffline(g, state, Str(v, "idle_hint"), w, h);
             return bmp;
         }
 

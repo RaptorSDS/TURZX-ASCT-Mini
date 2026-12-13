@@ -63,15 +63,19 @@ internal sealed class StarField
     }
 
     /// <summary>Draws the current stars onto a rendered offline screen (any size, centred on the ring).</summary>
-    internal void Draw(Bitmap screen, DateTime now)
+    internal void Draw(Bitmap screen, DateTime now) => Draw(screen, now, 1f);
+
+    /// <summary>The same onto a screen drawn <paramref name="scale"/> times larger (web server).</summary>
+    internal void Draw(Bitmap screen, DateTime now, float scale)
     {
         if (stars.Count == 0)
             return;
         double t = Math.Clamp((now - bornAt) / Lifetime, 0, 1);
         double fade = Math.Min(Math.Min((now - bornAt) / Fade, (bornAt + Lifetime - now) / Fade), 1);
-        float cx = screen.Width / 2f, cy = screen.Height / 2f;
+        float cx = screen.Width / scale / 2f, cy = screen.Height / scale / 2f;
 
         using Graphics g = Graphics.FromImage(screen);
+        if (scale != 1f) g.ScaleTransform(scale, scale);
         g.SmoothingMode = SmoothingMode.AntiAlias;
         foreach (Star star in stars)
         {

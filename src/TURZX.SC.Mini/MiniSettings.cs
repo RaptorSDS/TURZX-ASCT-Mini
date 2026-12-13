@@ -1,6 +1,8 @@
+using System.Drawing;
 using System.IO.Ports;
 using System.Text.Json;
 using TURZX.NativeTheme.Runner;
+using TURZX.StarCitizen.Bridge;
 using TURZX.WinUsbDisplay.Studio.NativeTheme;
 
 namespace TURZX.StarCitizen.Mini;
@@ -73,6 +75,36 @@ internal sealed class DisplaySlot
     public bool Invert { get; set; }
     /// <summary>Turned 90°: 480 x 320, ship on the left half, pilot on the right half.</summary>
     public bool Landscape { get; set; }
+    /// <summary>Large USB displays (long side 960 px or more): "flex" = the SC Web layout drawn at the panel's own
+    /// resolution with the extra values, "scaled" = the 3.5" screen scaled up.</summary>
+    public string Layout { get; set; } = "flex";
+    /// <summary>Flexible layout only: "both", "ship" or "player".</summary>
+    public string View { get; set; } = "both";
+
+    /// <summary>Smallest long side (px) that gets the flexible layout: 4.6" (960 x 320) and up.</summary>
+    internal const int FlexMinLongSide = 960;
+
+    /// <summary>True when this port is a large USB display that can show the flexible layout.</summary>
+    internal bool CanFlex =>
+        WinUsbScaledSession.PanelSize(Port) is { } panel && Math.Max(panel.Width, panel.Height) >= FlexMinLongSide;
+
+    internal bool UsesFlex => CanFlex && !Layout.Equals("scaled", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The picture size for the flexible layout (landscape or portrait as chosen), or null for the 3.5" screen.</summary>
+    internal Size? FlexSize()
+    {
+        if (!UsesFlex || WinUsbScaledSession.PanelSize(Port) is not { } panel)
+            return null;
+        int longSide = Math.Max(panel.Width, panel.Height), shortSide = Math.Min(panel.Width, panel.Height);
+        return Landscape ? new Size(longSide, shortSide) : new Size(shortSide, longSide);
+    }
+
+    internal FlexDashboard.Part Part => View.ToLowerInvariant() switch
+    {
+        "ship" => FlexDashboard.Part.Ship,
+        "player" => FlexDashboard.Part.Player,
+        _ => FlexDashboard.Part.Both
+    };
 
     internal DisplaySlot Copy() => (DisplaySlot)MemberwiseClone();
 

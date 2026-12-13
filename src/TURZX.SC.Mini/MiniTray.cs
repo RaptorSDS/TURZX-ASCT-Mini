@@ -85,29 +85,67 @@ internal sealed class MiniTray : ApplicationContext
     private async Task RenderLoop(string shipsFolder, CancellationToken token)
     {
         using var dashboard = new Dashboard(shipsFolder);
+        using var flexDashboard = new FlexDashboard(shipsFolder);
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
         var starField = new StarField();
+        bool blink = false;
         do
         {
+            var drawn = new List<Bitmap>();
             try
             {
                 (TelemetryStreamResponse? frame, string state, string? lastEvent) = live.Snapshot();
                 Dictionary<string, object> values = TelemetryValues.From(frame, state, lastEvent);
-                // Draw each orientation only when a display uses it (the preview follows display 1).
-                bool[] landscape = outputs.Select(o => o.Landscape).ToArray();
-                Bitmap? tall = landscape.Any(l => !l) ? dashboard.Render(values, landscape: false) : null;
-                Bitmap? wide = landscape.Any(l => l) ? dashboard.Render(values, landscape: true) : null;
                 // Screen saver: 15 min offline or in the menu -> slowly drifting stars round the ring.
                 DateTime now = DateTime.UtcNow;
-                if (starField.Tick(state, now) && settings.Stars)
-                {
-                    if (tall is not null) starField.Draw(tall, now);
-                    if (wide is not null) starField.Draw(wide, now);
-                }
+                bool stars = starField.Tick(state, now) && settings.Stars;
+                // Flashing cockpit lights in the flexible layout: on/off once a second, like in the game.
+                blink = !blink;
+                bool lightsOn = blink || !FlexDashboard.Flashing(values);
+
+                // Each picture only once, even when both displays want it (the preview follows display 1).
+                Bitmap?[] screens = new Bitmap?[outputs.Length];
+                Bitmap? tall = null, wide = null;
+                var flex = new Dictionary<(Size Size, FlexDashboard.Part Part), Bitmap>();
                 for (int i = 0; i < outputs.Length; i++)
-                    outputs[i].Show(landscape[i] ? wide! : tall!);
-                Bitmap screen = landscape[0] ? wide! : tall!;
-                (landscape[0] ? tall : wide)?.Dispose();
+                {
+                    Bitmap bmp;
+                    if (outputs[i].FlexSize is { } size)
+                    {
+                        // Large USB display: SC Web layout at the panel's own resolution, with the extra values.
+                        var key = (size, outputs[i].Part);
+                        if (!flex.TryGetValue(key, out bmp!))
+                        {
+                            bmp = flexDashboard.Render(values, key.Item2, size.Width, size.Height, lightsOn);
+                            if (stars) starField.Draw(bmp, now, Math.Min(size.Width, size.Height) / 320f);
+                            flex[key] = bmp;
+                            drawn.Add(bmp);
+                        }
+                    }
+                    else if (outputs[i].Landscape)
+                    {
+                        if (wide is null)
+                        {
+                            wide = dashboard.Render(values, landscape: true);
+                            if (stars) starField.Draw(wide, now);
+                            drawn.Add(wide);
+                        }
+                        bmp = wide;
+                    }
+                    else
+                    {
+                        if (tall is null)
+                        {
+                            tall = dashboard.Render(values, landscape: false);
+                            if (stars) starField.Draw(tall, now);
+                            drawn.Add(tall);
+                        }
+                        bmp = tall;
+                    }
+                    screens[i] = bmp;
+                    outputs[i].Show(bmp);   // takes its own copy
+                }
+                Bitmap screen = new(screens[0]!);
                 lock (previewGate)
                 {
                     latest?.Dispose();
@@ -126,6 +164,11 @@ internal sealed class MiniTray : ApplicationContext
             catch (Exception error) when (error is ArgumentException or InvalidOperationException or ExternalException)
             {
                 // A bad value or GDI hiccup: skip this second.
+            }
+            finally
+            {
+                foreach (Bitmap bmp in drawn)
+                    bmp.Dispose();
             }
         }
         while (await timer.WaitForNextTickAsync(token).ConfigureAwait(false) is true);
@@ -192,7 +235,7 @@ internal sealed class MiniTray : ApplicationContext
         {
             string p = port;
             int usedBy = Array.FindIndex(settings.Displays.Take(2).ToArray(), d => d.Port.Equals(p, StringComparison.OrdinalIgnoreCase));
-            portMenu.DropDownItems.Add(new ToolStripMenuItem(text + " – skaliert" + (usedBy >= 0 && usedBy != index ? $" – Display {usedBy + 1}" : ""),
+            portMenu.DropDownItems.Add(new ToolStripMenuItem(text + (usedBy >= 0 && usedBy != index ? $" – Display {usedBy + 1}" : ""),
                 null, (_, _) => Change(index, s => s.Port = p))
             {
                 Checked = slot.Port.Equals(p, StringComparison.OrdinalIgnoreCase),
@@ -222,10 +265,28 @@ internal sealed class MiniTray : ApplicationContext
             { Checked = slot.Brightness == level });
         root.DropDownItems.Add(brightness);
 
+        // Large USB displays (4.6" and up): the flexible SC Web layout with the extra values, or the 3.5" screen scaled up.
+        bool flex = slot.UsesFlex;
+        if (slot.CanFlex)
+        {
+            var look = new ToolStripMenuItem("Layout");
+            look.DropDownItems.Add(new ToolStripMenuItem("Flexibel wie SC Web (mehr Werte, volle Auflösung)", null, (_, _) => Change(index, s => s.Layout = "flex"))
+                { Checked = flex });
+            look.DropDownItems.Add(new ToolStripMenuItem("3,5\"-Bild hochskaliert", null, (_, _) => Change(index, s => s.Layout = "scaled"))
+                { Checked = !flex });
+            root.DropDownItems.Add(look);
+
+            var view = new ToolStripMenuItem("Ansicht") { Enabled = flex };
+            foreach ((string value, string text) in new[] { ("both", "Beides (Schiff und Spieler)"), ("ship", "Schiff"), ("player", "Spieler") })
+                view.DropDownItems.Add(new ToolStripMenuItem(text, null, (_, _) => Change(index, s => s.View = value))
+                    { Checked = slot.View.Equals(value, StringComparison.OrdinalIgnoreCase) });
+            root.DropDownItems.Add(view);
+        }
+
         var layout = new ToolStripMenuItem("Ausrichtung");
-        layout.DropDownItems.Add(new ToolStripMenuItem("Hochkant (Schiff oben, Pilot unten)", null, (_, _) => Change(index, s => s.Landscape = false))
+        layout.DropDownItems.Add(new ToolStripMenuItem(flex ? "Hochkant (Display steht)" : "Hochkant (Schiff oben, Pilot unten)", null, (_, _) => Change(index, s => s.Landscape = false))
             { Checked = !slot.Landscape });
-        layout.DropDownItems.Add(new ToolStripMenuItem("Quer 90° (Schiff links, Pilot rechts)", null, (_, _) => Change(index, s => s.Landscape = true))
+        layout.DropDownItems.Add(new ToolStripMenuItem(flex ? "Quer (Display liegt, z. B. 4,6\" als Leiste)" : "Quer 90° (Schiff links, Pilot rechts)", null, (_, _) => Change(index, s => s.Landscape = true))
             { Checked = slot.Landscape });
         root.DropDownItems.Add(layout);
         root.DropDownItems.Add(new ToolStripMenuItem("Um 180° drehen", null, (_, _) => Change(index, s => s.Invert = !s.Invert))

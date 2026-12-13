@@ -2,8 +2,8 @@
 
 **Star Citizen auf dem 3,5"-Zusatzdisplay.** Eine kleine Windows-Tray-App, die die lokale Star-Citizen-Telemetrie
 liest, daraus ein Cockpit-Dashboard malt (Schiff oben, Pilot unten) und es direkt über USB an ein oder zwei
-günstige 3,5"-Displays schickt (Turzx, XuanFang / Turing Rev. B). Größere Turzx-USB-Displays (4,6", 5,2" …)
-bekommen dasselbe Bild hochskaliert.
+günstige 3,5"-Displays schickt (Turzx, XuanFang / Turing Rev. B). Größere Turzx-USB-Displays (ab 4,6", z. B. 5,2")
+bekommen ein flexibles Layout in voller Auflösung mit mehr Werten (wie TURZX SC Web).
 
 ![Dashboard im Querformat](docs/vorschau-quer.png)
 
@@ -53,7 +53,7 @@ Danach Star Citizen neu starten.
 
 | Menü | Wirkung |
 | --- | --- |
-| **Display 1 / Display 2 → Anschluss** | COM-Port wählen oder `Aus`. Erkannte Displays stehen dabei (`COM3 (Turzx)`, `COM7 (XuanFang)`), darunter große Turzx-USB-Displays (`USB 5.2 inch (1280x720) – skaliert`). Ein Anschluss gehört immer nur einem Display. |
+| **Display 1 / Display 2 → Anschluss** | COM-Port wählen oder `Aus`. Erkannte Displays stehen dabei (`COM3 (Turzx)`, `COM7 (XuanFang)`), darunter große Turzx-USB-Displays (`USB 5.2 inch (1280x720)`). Ein Anschluss gehört immer nur einem Display. |
 | **→ Protokoll** | `Automatisch` (aus der USB-Seriennummer, sonst Turzx), `Turzx` oder `XuanFang (Rev. B)` |
 | **→ Helligkeit** | 0 (dunkel) bis 100 %, wirkt sofort |
 | **→ Ausrichtung** | `Hochkant` 320 × 480 (Schiff oben, Pilot unten) oder `Quer 90°` 480 × 320 (Schiff links, Pilot rechts) |
@@ -81,9 +81,26 @@ Am besten ein transparentes PNG von oben, Nase nach oben. Details in [ships/READ
 
 ### Große Turzx-Displays (USB)
 
-Das 320 × 480-Bild wird hochskaliert (Seitenverhältnis bleibt, Rest schwarz), bei Bedarf gedreht und als JPEG
-gesendet. Voraussetzung ist der WinUSB-Treiber der Turzx-Software. Diese Unterstützung ist noch nicht an
-echter Hardware getestet.
+Ab 4,6" (lange Seite ab 960 px) malt die Mini das flexible Layout von
+[TURZX SC Web](https://github.com/RaptorSDS/TURZX-SC-Web) direkt in der Auflösung des Panels. Die Teile ordnen
+sich nach der Form: quer nebeneinander, hochkant untereinander. Zusätzlich zur 3,5"-Ansicht gibt es Chips für
+Türen, Begrenzer, Schwerkraft-Ausgleich, Umbau, Nachtsicht, Gimbal Lock, Stagger und G-Limit sowie die
+10 Cockpit-Warnlampen einzeln (gelb/rot, blinkend).
+
+| Menü | Wirkung |
+| --- | --- |
+| **→ Layout** | `Flexibel wie SC Web` (Standard) oder `3,5"-Bild hochskaliert` (Seitenverhältnis bleibt, Rest schwarz) |
+| **→ Ansicht** | nur beim flexiblen Layout: `Beides`, `Schiff` oder `Spieler` |
+| **→ Ausrichtung** | `Quer` z. B. für die 4,6"-Leiste (960 × 320), `Hochkant` für ein stehendes Display |
+
+Das Bild geht als JPEG raus, sobald sich etwas ändert. Voraussetzung ist der WinUSB-Treiber der
+Turzx-Software. Diese Unterstützung ist noch nicht an echter Hardware getestet.
+
+![4,6" quer, flexibles Layout](docs/vorschau-usb-4.6-flex.png)
+
+![5,2" hochkant, flexibles Layout](docs/vorschau-usb-5.2-flex-hoch.png)
+
+Zum Vergleich das hochskalierte 3,5"-Bild:
 
 ![Skaliert auf ein großes USB-Display](docs/vorschau-usb-skaliert.png)
 
@@ -119,7 +136,7 @@ Jeder Push und Pull Request wird außerdem probeweise gebaut (Artefakte unter **
 | --- | --- |
 | `src/TURZX.SC.Mini` | Tray-App: Menü, Einstellungen, Ausgabe an die Displays |
 | `src/Shared/Display` | Display-Protokolle (Turzx seriell, XuanFang Rev. B, skalierte USB-Displays), Port-Erkennung |
-| `src/Shared/Telemetry` | gRPC-Telemetrie, Werte, Dashboard-Zeichnung, Schiffsbilder-Auswahl |
+| `src/Shared/Telemetry` | gRPC-Telemetrie, Werte, Dashboard-Zeichnung (3,5" und flexibel), Schiffsbilder-Auswahl |
 | `src/TURZX.WinUsbDisplay` | WinUSB-Zugriff auf die großen Turzx-Displays |
 | `ships` | Schiffsklassen-Bilder und Zuordnung `ship-kinds.json` |
 
