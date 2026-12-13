@@ -76,6 +76,7 @@ internal static class TelemetryValues
             if (set.IfcsGSafe is { } g) v["gsafe"] = g.Active;
             if (set.IfcsEsp is { } e) v["esp"] = e.Active;
             if (set.IfcsSpeedLimiter is { } l) v["limiter"] = l.Active;
+            v["nightvision"] = set.FlightLightAmplification;
         }
         if (flight.Instruments is { } i)
         {
