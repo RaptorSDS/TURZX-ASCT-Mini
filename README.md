@@ -1,5 +1,7 @@
 # TURZX ASCT Mini – Advanced Ship & Character Telemetry
 
+🇩🇪 Deutsch · 🇬🇧 [English version](README.en.md)
+
 **ASCT** = **A**dvanced **S**hip & **C**haracter **T**elemetry. Früher hieß das Projekt *TURZX SC Mini*
 (alte Links auf `TURZX-SC-Mini` leitet GitHub hierher weiter).
 
