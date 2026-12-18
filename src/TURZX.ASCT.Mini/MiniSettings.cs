@@ -7,7 +7,7 @@ using TURZX.WinUsbDisplay.Studio.NativeTheme;
 
 namespace TURZX.StarCitizen.Mini;
 
-/// <summary>%APPDATA%\TURZX.SC.Mini\settings.json: game address and the two displays.</summary>
+/// <summary>%APPDATA%\TURZX.SC.Mini\settings.json (folder name from before the ASCT rename): game address and the two displays.</summary>
 internal sealed class MiniSettings
 {
     /// <summary>The game's local gRPC server.</summary>
@@ -19,7 +19,7 @@ internal sealed class MiniSettings
     public bool Stars { get; set; } = true;
 
     internal static string Folder => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TURZX.SC.Mini");
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TURZX.SC.Mini") /* folder name kept, settings stay */;
 
     private static string File_ => Path.Combine(Folder, "settings.json");
 
@@ -75,7 +75,7 @@ internal sealed class DisplaySlot
     public bool Invert { get; set; }
     /// <summary>Turned 90°: 480 x 320, ship on the left half, pilot on the right half.</summary>
     public bool Landscape { get; set; }
-    /// <summary>Large USB displays (long side 960 px or more): "flex" = the SC Web layout drawn at the panel's own
+    /// <summary>Large USB displays (long side 960 px or more): "flex" = the ASCT Web layout drawn at the panel's own
     /// resolution with the extra values, "scaled" = the 3.5" screen scaled up.</summary>
     public string Layout { get; set; } = "flex";
     /// <summary>Flexible layout only: "both", "ship" or "player".</summary>

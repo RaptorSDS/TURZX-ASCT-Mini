@@ -1,9 +1,10 @@
 <Project>
   <PropertyGroup>
-    <Product>TURZX SC Mini</Product>
+    <Product>TURZX ASCT Mini</Product>
     <Authors>Tobias Baumann (RaptorSDS)</Authors>
     <Copyright>Copyright (c) 2026 Tobias Baumann (RaptorSDS). PolyForm Noncommercial 1.0.0</Copyright>
     <Version Condition="'$(Version)' == ''">1.0.0</Version>
-    <AssemblyTitle>TURZX SC Mini</AssemblyTitle>
+    <AssemblyTitle>TURZX ASCT Mini – Advanced Ship &amp; Character Telemetry</AssemblyTitle>
+    <Description>TURZX ASCT Mini – Advanced Ship &amp; Character Telemetry for Star Citizen (unofficial)</Description>
   </PropertyGroup>
 </Project>

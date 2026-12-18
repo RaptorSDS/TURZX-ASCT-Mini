@@ -2,7 +2,7 @@ Optional ship pictures for the full-screen dashboard
 ====================================================
 
 Put a picture here to replace the drawn silhouette in the middle of the screen.
-SC Mini looks for these names, first match wins (.png, .jpg or .bmp):
+ASCT Mini looks for these names, first match wins (.png, .jpg or .bmp):
 
   1. the full ship class, e.g. AEGS_Gladius.png
   2. the ship's display name (ship), e.g. Gladius.png
@@ -12,7 +12,7 @@ SC Mini looks for these names, first match wins (.png, .jpg or .bmp):
 Best results: a transparent PNG, seen from above, nose pointing up.
 It is scaled to fit a 92 x 116 pixel box in the shield ring.
 
-Without a picture for the exact ship, SC Mini uses the picture for the kind
+Without a picture for the exact ship, ASCT Mini uses the picture for the kind
 of vehicle. Which kind a ship is comes from ship-kinds.json: all 311 ships and
 vehicles of the game (class name and display name, from the Star Citizen Wiki
 API), each mapped to one of the 18 pictures below. Variants not in the list are
@@ -45,4 +45,4 @@ Ships the list does not know are guessed from their name (ShipImages.cs, Keyword
 These pictures are generated; edit or replace them freely. A picture for the
 exact ship always wins. If a kind picture is missing too, a simple outline is drawn.
 
-Pictures are read once per ship and cached; restart SC Mini after adding one.
+Pictures are read once per ship and cached; restart ASCT Mini after adding one.

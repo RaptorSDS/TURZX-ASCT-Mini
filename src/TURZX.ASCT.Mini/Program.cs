@@ -6,10 +6,10 @@ internal static class Program
     [STAThread]
     private static void Main()
     {
-        using var mutex = new Mutex(true, @"Local\TURZX.SC.Mini", out bool first);
+        using var mutex = new Mutex(true, @"Local\TURZX.SC.Mini" /* name kept: old and new exe never run twice */, out bool first);
         if (!first)
         {
-            MessageBox.Show("TURZX SC Mini läuft schon (Tray-Symbol).", "TURZX SC Mini", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show("TURZX ASCT Mini läuft schon (Tray-Symbol).", "TURZX ASCT Mini", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
         ApplicationConfiguration.Initialize();

@@ -1,4 +1,4 @@
-Required Notice: Copyright (c) 2026 Tobias Baumann (https://github.com/RaptorSDS/TURZX-SC-Mini)
+Required Notice: Copyright (c) 2026 Tobias Baumann (https://github.com/RaptorSDS/TURZX-ASCT-Mini)
 
 # PolyForm Noncommercial License 1.0.0
 

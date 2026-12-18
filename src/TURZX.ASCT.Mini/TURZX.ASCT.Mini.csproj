@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    TURZX SC Mini: Star Citizen dashboard straight to one or two 3.5-inch serial displays, as one tray app.
-      dotnet publish src/TURZX.SC.Mini -c Release
+    TURZX ASCT Mini: Star Citizen dashboard straight to one or two 3.5-inch serial displays, as one tray app.
+      dotnet publish src/TURZX.ASCT.Mini -c Release
           exe + DLLs + ships\ (needs the .NET 10 Desktop Runtime)
-      dotnet publish src/TURZX.SC.Mini -c Release -p:SelfContained=true -p:PublishSingleFile=true
+      dotnet publish src/TURZX.ASCT.Mini -c Release -p:SelfContained=true -p:PublishSingleFile=true
           one exe (~50 MB, runs without .NET) + ships\
   -->
   <PropertyGroup>
@@ -20,10 +20,10 @@
     <!-- No pdb/xml of referenced projects next to the exe. -->
     <AllowedReferenceRelatedFileExtensions>.none</AllowedReferenceRelatedFileExtensions>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <AssemblyName>TURZX.SC.Mini</AssemblyName>
+    <AssemblyName>TURZX.ASCT.Mini</AssemblyName>
     <RootNamespace>TURZX.StarCitizen.Mini</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <ApplicationIcon>sc-mini.ico</ApplicationIcon>
+    <ApplicationIcon>asct-mini.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <!-- Display protocols (Turzx serial, XuanFang, large Turzx USB displays) and port detection. -->
@@ -36,7 +36,7 @@
     <None Include="../../LICENSE.md;../../THIRD-PARTY-NOTICES.md" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="sc-mini.ico" LogicalName="sc-mini.ico" />
+    <EmbeddedResource Include="asct-mini.ico" LogicalName="asct-mini.ico" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../TURZX.WinUsbDisplay/TURZX.WinUsbDisplay.csproj" />

@@ -1,17 +1,26 @@
-# TURZX SC Mini
+# TURZX ASCT Mini – Advanced Ship & Character Telemetry
+
+**ASCT** = **A**dvanced **S**hip & **C**haracter **T**elemetry. Früher hieß das Projekt *TURZX SC Mini*
+(alte Links auf `TURZX-SC-Mini` leitet GitHub hierher weiter).
 
 **Star Citizen auf dem 3,5"-Zusatzdisplay.** Eine kleine Windows-Tray-App, die die lokale Star-Citizen-Telemetrie
 liest, daraus ein Cockpit-Dashboard malt (Schiff oben, Pilot unten) und es direkt über USB an ein oder zwei
 günstige 3,5"-Displays schickt (Turzx, XuanFang / Turing Rev. B). Größere Turzx-USB-Displays (ab 4,6", z. B. 5,2")
-bekommen ein flexibles Layout in voller Auflösung mit mehr Werten (wie TURZX SC Web).
+bekommen ein flexibles Layout in voller Auflösung mit mehr Werten (wie TURZX ASCT Web).
 
 ![Dashboard im Querformat](docs/vorschau-quer.png)
 
 Erstellt von **Tobias Baumann ([@RaptorSDS](https://github.com/RaptorSDS))**. Nur für nicht-kommerzielle Nutzung,
 siehe [Lizenz](#lizenz).
 
-> Inoffizielles Fan-Projekt. Nicht verbunden mit Cloud Imperium Games, Roberts Space Industries oder dem
-> Hersteller der Displays. Star Citizen® ist eine Marke von Cloud Imperium Rights LLC.
+> ⚠️ **Hinweis**
+> * **Inoffiziell:** ASCT ist für Star Citizen, aber inoffiziell und unabhängig; weder von Roberts Space Industries
+>   noch von Cloud Imperium Games unterstützt oder befürwortet. *This project is unofficial and independent. It is
+>   neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.* Auch nicht verbunden mit
+>   dem Hersteller der Displays. Star Citizen® ist eine Marke von Cloud Imperium Rights LLC.
+> * **Nur lokal:** ASCT Mini liest die Telemetrie nur vom eigenen PC (`127.0.0.1`) und schickt das Bild nur an die
+>   per USB angeschlossenen Displays. Nichts geht ins Netz oder ins Internet.
+> * Kontakt (Support und Datenschutz): Tobias, raptorsds@googlemail.com, oder [GitHub-Issues](../../issues).
 
 ## Funktionen
 
@@ -30,10 +39,10 @@ Fertige Programme gibt es unter **[Releases](../../releases/latest)**:
 
 | Datei | Inhalt |
 | --- | --- |
-| `TURZX-SC-Mini-<version>-win-x64.zip` | `TURZX.SC.Mini.exe` + DLLs + `ships\` (klein, braucht die [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)) |
-| `TURZX-SC-Mini-<version>-win-x64-standalone.zip` | eine einzelne EXE (~50 MB, läuft ohne installiertes .NET) + `ships\` |
+| `TURZX-ASCT-Mini-<version>-win-x64.zip` | `TURZX.ASCT.Mini.exe` + DLLs + `ships\` (klein, braucht die [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)) |
+| `TURZX-ASCT-Mini-<version>-win-x64-standalone.zip` | eine einzelne EXE (~50 MB, läuft ohne installiertes .NET) + `ships\` |
 
-ZIP entpacken, `TURZX.SC.Mini.exe` starten. Der Ordner `ships` muss neben der EXE liegen; ohne ihn werden
+ZIP entpacken, `TURZX.ASCT.Mini.exe` starten. Der Ordner `ships` muss neben der EXE liegen; ohne ihn werden
 einfache Umrisse statt Bilder gezeichnet.
 
 > Manche Virenscanner melden selbst gebaute, unsignierte .NET-Programme fälschlich. Die EXE wird
@@ -62,10 +71,11 @@ Danach Star Citizen neu starten.
 | **Telemetrie in Star Citizen einschalten…** | schaltet die Schnittstelle wie oben beschrieben ein |
 | **Schiffsbilder-Ordner öffnen** | Ordner `ships` neben der EXE |
 | **Sterne nach 15 min offline** | Bildschirmschoner: Ist das Spiel 15 min zu oder nur im Menü, ziehen 4–5 kleine Sterne um den Ring langsam nach außen. Ab Werk an. |
-| **Mit Windows starten** | Eintrag unter `HKCU\…\Run` |
+| **Mit Windows starten** | Eintrag unter `HKCU\…\Run` (ein alter Eintrag „TURZX SC Mini“ wird beim ersten Start übernommen) |
 
 Beim ersten Start wird ein Turzx-Port automatisch Display 1 und ein XuanFang-Port Display 2 zugeordnet.
-Einstellungen liegen in `%APPDATA%\TURZX.SC.Mini\settings.json`. Ein anderes Programm (z. B. die
+Einstellungen liegen in `%APPDATA%\TURZX.SC.Mini\settings.json` (Ordnername von vor der Umbenennung,
+alte Einstellungen bleiben so erhalten). Ein anderes Programm (z. B. die
 Hersteller-Software) darf nicht gleichzeitig denselben Anschluss benutzen.
 
 ### Eigene Schiffsbilder
@@ -82,14 +92,14 @@ Am besten ein transparentes PNG von oben, Nase nach oben. Details in [ships/READ
 ### Große Turzx-Displays (USB)
 
 Ab 4,6" (lange Seite ab 960 px) malt die Mini das flexible Layout von
-[TURZX SC Web](https://github.com/RaptorSDS/TURZX-SC-Web) direkt in der Auflösung des Panels. Die Teile ordnen
+[TURZX ASCT Web](https://github.com/RaptorSDS/TURZX-ASCT-Web) direkt in der Auflösung des Panels. Die Teile ordnen
 sich nach der Form: quer nebeneinander, hochkant untereinander. Zusätzlich zur 3,5"-Ansicht gibt es Chips für
 Türen, Begrenzer, Schwerkraft-Ausgleich, Umbau, Nachtsicht, Gimbal Lock, Stagger und G-Limit sowie die
 10 Cockpit-Warnlampen einzeln (gelb/rot, blinkend).
 
 | Menü | Wirkung |
 | --- | --- |
-| **→ Layout** | `Flexibel wie SC Web` (Standard) oder `3,5"-Bild hochskaliert` (Seitenverhältnis bleibt, Rest schwarz) |
+| **→ Layout** | `Flexibel wie ASCT Web` (Standard) oder `3,5"-Bild hochskaliert` (Seitenverhältnis bleibt, Rest schwarz) |
 | **→ Ansicht** | nur beim flexiblen Layout: `Beides`, `Schiff` oder `Spieler` |
 | **→ Ausrichtung** | `Quer` z. B. für die 4,6"-Leiste (960 × 320), `Hochkant` für ein stehendes Display |
 
@@ -110,14 +120,14 @@ Voraussetzung: [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 (auch unter Linux/macOS möglich, das Programm läuft aber nur unter Windows).
 
 ```powershell
-git clone https://github.com/RaptorSDS/TURZX-SC-Mini
-cd TURZX-SC-Mini
+git clone https://github.com/RaptorSDS/TURZX-ASCT-Mini
+cd TURZX-ASCT-Mini
 
 # EXE + DLLs + ships\ (braucht die .NET 10 Desktop Runtime)
-dotnet publish src/TURZX.SC.Mini -c Release -o out/framework
+dotnet publish src/TURZX.ASCT.Mini -c Release -o out/framework
 
 # eine einzelne EXE (~50 MB, ohne .NET lauffähig) + ships\
-dotnet publish src/TURZX.SC.Mini -c Release -p:SelfContained=true -p:PublishSingleFile=true -o out/standalone
+dotnet publish src/TURZX.ASCT.Mini -c Release -p:SelfContained=true -p:PublishSingleFile=true -o out/standalone
 ```
 
 ### Release mit fertiger EXE
@@ -134,7 +144,7 @@ Jeder Push und Pull Request wird außerdem probeweise gebaut (Artefakte unter **
 
 | Ordner | Inhalt |
 | --- | --- |
-| `src/TURZX.SC.Mini` | Tray-App: Menü, Einstellungen, Ausgabe an die Displays |
+| `src/TURZX.ASCT.Mini` | Tray-App: Menü, Einstellungen, Ausgabe an die Displays |
 | `src/Shared/Display` | Display-Protokolle (Turzx seriell, XuanFang Rev. B, skalierte USB-Displays), Port-Erkennung |
 | `src/Shared/Telemetry` | gRPC-Telemetrie, Werte, Dashboard-Zeichnung (3,5" und flexibel), Schiffsbilder-Auswahl |
 | `src/TURZX.WinUsbDisplay` | WinUSB-Zugriff auf die großen Turzx-Displays |

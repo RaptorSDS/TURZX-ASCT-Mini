@@ -16,9 +16,10 @@ namespace TURZX.StarCitizen.Mini;
 /// </summary>
 internal sealed class MiniTray : ApplicationContext
 {
-    private const string Title = "TURZX SC Mini";
+    private const string Title = "TURZX ASCT Mini";
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string RunValue = "TURZX SC Mini";
+    private const string RunValue = "TURZX ASCT Mini";
+    private const string OldRunValue = "TURZX SC Mini"; // autostart entry from before the ASCT rename
 
     private readonly MiniSettings settings;
     private readonly NotifyIcon icon;
@@ -36,6 +37,7 @@ internal sealed class MiniTray : ApplicationContext
     internal MiniTray(MiniSettings settings)
     {
         this.settings = settings;
+        MigrateAutostart();
         ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
         icon = new NotifyIcon
         {
@@ -69,10 +71,10 @@ internal sealed class MiniTray : ApplicationContext
         UpdateTooltip();
     }
 
-    /// <summary>The SC Mini symbol (sc-mini.ico in the exe) in the tray size of this screen.</summary>
+    /// <summary>The ASCT Mini symbol (asct-mini.ico in the exe) in the tray size of this screen.</summary>
     private static Icon TrayIcon()
     {
-        using Stream? stream = typeof(MiniTray).Assembly.GetManifestResourceStream("sc-mini.ico");
+        using Stream? stream = typeof(MiniTray).Assembly.GetManifestResourceStream("asct-mini.ico");
         return stream is null ? SystemIcons.Application : new Icon(stream, SystemInformation.SmallIconSize);
     }
 
@@ -112,7 +114,7 @@ internal sealed class MiniTray : ApplicationContext
                     Bitmap bmp;
                     if (outputs[i].FlexSize is { } size)
                     {
-                        // Large USB display: SC Web layout at the panel's own resolution, with the extra values.
+                        // Large USB display: ASCT Web layout at the panel's own resolution, with the extra values.
                         var key = (size, outputs[i].Part);
                         if (!flex.TryGetValue(key, out bmp!))
                         {
@@ -265,12 +267,12 @@ internal sealed class MiniTray : ApplicationContext
             { Checked = slot.Brightness == level });
         root.DropDownItems.Add(brightness);
 
-        // Large USB displays (4.6" and up): the flexible SC Web layout with the extra values, or the 3.5" screen scaled up.
+        // Large USB displays (4.6" and up): the flexible ASCT Web layout with the extra values, or the 3.5" screen scaled up.
         bool flex = slot.UsesFlex;
         if (slot.CanFlex)
         {
             var look = new ToolStripMenuItem("Layout");
-            look.DropDownItems.Add(new ToolStripMenuItem("Flexibel wie SC Web (mehr Werte, volle Auflösung)", null, (_, _) => Change(index, s => s.Layout = "flex"))
+            look.DropDownItems.Add(new ToolStripMenuItem("Flexibel wie ASCT Web (mehr Werte, volle Auflösung)", null, (_, _) => Change(index, s => s.Layout = "flex"))
                 { Checked = flex });
             look.DropDownItems.Add(new ToolStripMenuItem("3,5\"-Bild hochskaliert", null, (_, _) => Change(index, s => s.Layout = "scaled"))
                 { Checked = !flex });
@@ -367,6 +369,23 @@ internal sealed class MiniTray : ApplicationContext
         }
     }
 
+    /// <summary>An autostart entry from TURZX SC Mini (old exe name) now starts this exe under the new name.</summary>
+    private static void MigrateAutostart()
+    {
+        try
+        {
+            using RegistryKey? key = Registry.CurrentUser.OpenSubKey(RunKey, writable: true);
+            if (key?.GetValue(OldRunValue) is not string)
+                return;
+            key.DeleteValue(OldRunValue, false);
+            key.SetValue(RunValue, $"\"{Environment.ProcessPath}\"");
+        }
+        catch (Exception)
+        {
+            // No access to the registry: the menu still shows autostart as off and can set it again.
+        }
+    }
+
     private static void ToggleAutostart()
     {
         using RegistryKey key = Registry.CurrentUser.CreateSubKey(RunKey);
@@ -399,7 +418,7 @@ internal sealed class PreviewForm : Form
     internal PreviewForm(Func<Bitmap?> latest)
     {
         this.latest = latest;
-        Text = "TURZX SC Mini – Vorschau";
+        Text = "TURZX ASCT Mini – Vorschau";
         ClientSize = new Size(Dashboard.Width, Dashboard.Height);
         FormBorderStyle = FormBorderStyle.FixedToolWindow;
         StartPosition = FormStartPosition.CenterScreen;
