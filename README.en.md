@@ -36,6 +36,16 @@ The program itself (menus, messages) is in German. Menu names below are given in
 - Unplugged displays reconnect automatically
 - Stars as a screen saver when the game has been off for a while
 
+## New with Star Citizen 5.0
+
+- The values that showed only "-" in 4.10 are there now: **shield, hull and master mode**. The shield ring also
+  shows the **shield faces** (front, back, left, right). The 3.5" layout stays as in 4.10.
+- **Passphrase:** SC 5.0 needs a telemetry passphrase. The Mini reads it from the game profile itself – usually
+  there is nothing to enter. Only if needed: tray › **Passphrase (SC 5.0)…** (shared by all ASCT programs).
+- New notices on the display: "Passphrase falsch" (wrong passphrase), "keine Passphrase im Spiel" (the game has
+  none yet), "keine neuen Daten" (no new data, game hangs).
+- Details (German: game options, user.cfg, privacy): [docs/asct-5.0-einrichtung.md](docs/asct-5.0-einrichtung.md)
+
 ## Download
 
 Ready-made programs are under **[Releases](../../releases/latest)**:
@@ -59,6 +69,8 @@ The game's telemetry interface is off by default. In the tray menu choose
 
 - **4.x:** set the user environment variable `GRPC_CLIENT_SERVER_ENABLED=true`
 - **5.x:** add the line `server.game.telemetry.enabled = 1` to `LIVE\user.cfg`
+- **5.0:** also turn on "Game Telemetry" in the game under Options › Comms, FOIP, VR & Head Tracking and keep
+  "Local Services Access" on "Local Only". The passphrase is read from the game profile automatically.
 
 Then restart Star Citizen.
 

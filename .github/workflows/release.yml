@@ -44,6 +44,8 @@ jobs:
           New-Item -ItemType Directory dist | Out-Null
           foreach ($d in 'framework', 'standalone') {
             Copy-Item README.md "out/$d/README.md"
+            Copy-Item docs/asct-5.0-einrichtung.md "out/$d/ASCT-Einrichtung-und-Datenschutz.md"
+            Copy-Item THIRD-PARTY-NOTICES.md "out/$d/THIRD-PARTY-NOTICES.md"
             Get-ChildItem "out/$d" -Filter *.pdb | Remove-Item
           }
           Compress-Archive -Path out/framework/* -DestinationPath "dist/TURZX-ASCT-Mini-$n-win-x64.zip"

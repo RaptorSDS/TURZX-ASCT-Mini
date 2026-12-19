@@ -13,9 +13,31 @@ namespace TURZX.StarCitizen.Bridge;
 /// only as far as needed. Shows the values chosen in "Tablet-Anzeige Auswahl" (Dec 2026).
 /// Drawn in logical units where the short side of the picture is 320, then scaled to the real pixels.
 /// </summary>
-internal sealed class FlexDashboard : IDisposable
+internal sealed partial class FlexDashboard : IDisposable
 {
-    public enum Part { Both, Ship, Player }
+    /// <summary>Both, Ship, Player: the ASCT Mini set. Nav, Flight, Perf, Mission: single pages for SC 5.0 data
+    /// (FlexPages.cs).</summary>
+    public enum Part { Both, Ship, Player, Nav, Flight, Perf, Mission }
+
+    /// <summary>"both", "ship", "player", "nav", "flight", "perf", "mission" (also German names) to a part.</summary>
+    public static Part ParsePart(string? name) => (name ?? "").Trim().ToLowerInvariant() switch
+    {
+        "ship" or "schiff" => Part.Ship,
+        "player" or "spieler" => Part.Player,
+        "nav" or "navigator" or "navigation" => Part.Nav,
+        "flight" or "flug" or "instruments" => Part.Flight,
+        "perf" or "performance" => Part.Perf,
+        "mission" or "contract" => Part.Mission,
+        _ => Part.Both,
+    };
+
+    /// <summary>German menu text for each part.</summary>
+    public static readonly (Part Part, string Name, string Text)[] PartNames =
+    [
+        (Part.Both, "both", "Beides (Schiff und Spieler)"), (Part.Ship, "ship", "Schiff"), (Part.Player, "player", "Spieler"),
+        (Part.Nav, "nav", "Navigator (Standort, Quantum)"), (Part.Flight, "flight", "Fluginstrumente (Höhe, Steigen)"),
+        (Part.Perf, "perf", "Performance (FPS, CPU, GPU)"), (Part.Mission, "mission", "Mission (Ziel, Fortschritt)"),
+    ];
 
     private const float Short = 320;      // logical length of the short side
     private const float HeaderH = 30, Pad = 8, Gap = 6;
@@ -37,6 +59,7 @@ internal sealed class FlexDashboard : IDisposable
     private readonly FontFamily family;
     private readonly Font small, label, value, big, huge, title, chip;
     private Dictionary<string, object>? lastShip;
+    private bool compact;
 
     public FlexDashboard(string? shipsFolder)
     {
@@ -62,8 +85,11 @@ internal sealed class FlexDashboard : IDisposable
         TelemetryValues.LightNames.Any(n => v.TryGetValue("ann_" + n, out object? o) && o is long s && s is 3 or 5);
 
     /// <param name="blinkOn">Phase of flashing warning lights (toggle once a second).</param>
-    public Bitmap Render(IReadOnlyDictionary<string, object> v, Part part, int width, int height, bool blinkOn = true)
+    /// <param name="compact">Small screens (3.5" to 5"): the SC 5.0 pages show only the most important values, larger.</param>
+    public Bitmap Render(IReadOnlyDictionary<string, object> v, Part part, int width, int height, bool blinkOn = true,
+        bool compact = false)
     {
+        this.compact = compact;
         width = Math.Max(16, width);
         height = Math.Max(16, height);
         var bmp = new Bitmap(width, height, PixelFormat.Format32bppArgb);
@@ -79,7 +105,13 @@ internal sealed class FlexDashboard : IDisposable
 
         string state = Str(v, "state") ?? "offline";
         if (state == "ship") lastShip = new Dictionary<string, object>(v, StringComparer.OrdinalIgnoreCase);
-        if (state is "offline" or "menu")
+        // The performance page also works in the main menu (SC 5.0 streams there too).
+        if (part == Part.Perf && v.ContainsKey("fps") && state is "menu" or "ship" or "foot")
+        {
+            DrawPerf(g, new RectangleF(0, 0, w, h), v);
+            return bmp;
+        }
+        if (state is "offline" or "menu" or "auth" or "stale" or "nopass")
         {
             DrawOffline(g, state, Str(v, "idle_hint"), w, h);
             return bmp;
@@ -96,6 +128,18 @@ internal sealed class FlexDashboard : IDisposable
                 break;
             case Part.Player:
                 DrawPlayer(g, all, v);
+                break;
+            case Part.Nav:
+                DrawNav(g, all, v, shipValues, dimmed);
+                break;
+            case Part.Flight:
+                DrawFlight(g, all, shipValues, dimmed);
+                break;
+            case Part.Perf:
+                DrawPerf(g, all, v);
+                break;
+            case Part.Mission:
+                DrawMission(g, all, v);
                 break;
             default:
                 if (w >= h * 1.15f)
@@ -120,7 +164,8 @@ internal sealed class FlexDashboard : IDisposable
     // ---------------------------------------------------------------- layout
 
     /// <summary>A part of a column: its height for a given width, and how to draw it into a box.</summary>
-    private sealed record Block(Func<Graphics, float, float> Height, Action<Graphics, RectangleF> Draw);
+    /// <param name="MinWidth">Logical width the block needs to look right: a column is never scaled up so far that it gets narrower.</param>
+    private sealed record Block(Func<Graphics, float, float> Height, Action<Graphics, RectangleF> Draw, float MinWidth = 0);
 
     /// <summary>
     /// Stacks blocks top to bottom in a box. The column is scaled so it fills the box: down when too tall, up (to
@@ -131,12 +176,16 @@ internal sealed class FlexDashboard : IDisposable
     {
         if (blocks.Count == 0 || box.Width < 4 || box.Height < 4) return;
         float Total(float width) => blocks.Sum(b => b.Height(g, width)) + Gap * (blocks.Count - 1);
+        // Scaling up makes the logical width smaller: stop where a block would get too narrow (e.g. a wide, low
+        // phone screen where a short column would otherwise grow 1.8x and squeeze its text together).
+        float minWidth = blocks.Max(b => b.MinWidth);
+        float maxF = minWidth > 0 ? Math.Clamp(box.Width / minWidth, 1f, 1.8f) : 1.8f;
         float f = 1;
         for (int i = 0; i < 6; i++)
         {
             float total = Total(box.Width / f);
             if (total <= 0) break;
-            float next = Math.Clamp(box.Height / total, 0.35f, 1.8f);
+            float next = Math.Clamp(box.Height / total, 0.35f, maxF);
             if (Math.Abs(next - f) < 0.01f) break;
             // Never let a scaled-up layout overflow: take the smaller step when growing.
             f = next > f ? f + (next - f) * 0.6f : next;
@@ -170,7 +219,8 @@ internal sealed class FlexDashboard : IDisposable
             float lw = r.Width * share - Gap / 2;
             left.Draw(g, new RectangleF(r.X, r.Y, lw, r.Height));
             right.Draw(g, new RectangleF(r.X + lw + Gap, r.Y, r.Width - lw - Gap, r.Height));
-        });
+        },
+        Math.Max(left.MinWidth > 0 ? left.MinWidth / share + Gap : 0, right.MinWidth > 0 ? right.MinWidth / (1 - share) + Gap : 0));
 
     // ---------------------------------------------------------------- ship
 
@@ -226,12 +276,7 @@ internal sealed class FlexDashboard : IDisposable
         {
             float d = Math.Min(r.Width, r.Height) - 6;
             var circle = new RectangleF(r.X + (r.Width - d) / 2, r.Y + 3, d, d);
-            double? shield = Frac(v, "shield");
-            Color ring = dimmed || shield is null ? Line : shield < 0.25 ? Bad : shield < 0.6 ? Warn : Accent;
-            using (var pen = new Pen(Color.FromArgb(60, ring), 2f)) g.DrawEllipse(pen, circle);
-            if (shield is { } s && !dimmed && s > 0.005)
-                using (var pen = new Pen(ring, 5f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
-                    g.DrawArc(pen, circle, -90, (float)(360 * Math.Clamp(s, 0, 1)));
+            ShieldRing.Draw(g, circle, v, dimmed);
             RectangleF inner = RectangleF.Inflate(circle, -d * 0.17f, -d * 0.17f);
             ships.Draw(g, Rectangle.Round(inner), v, dimmed ? Dim : Accent, dimmed);
             if (dimmed) DrawCentered(g, "NICHT AN BORD", small, Dim, circle.X + d / 2, circle.Bottom - 14);
@@ -294,8 +339,10 @@ internal sealed class FlexDashboard : IDisposable
     {
         const float h = 20, gapX = 4, gapY = 5;
         float x = r.X, y = r.Y;
-        foreach ((string text, Color color) in chips)
+        foreach ((string full, Color color) in chips)
         {
+            // A chip wider than the whole row (long place names) is shortened.
+            string text = g.MeasureString(full, chip).Width + 5 > r.Width ? Fit(g, full, chip, r.Width - 6) : full;
             float w = MathF.Ceiling(g.MeasureString(text, chip).Width) + 5;
             if (x > r.X && x + w > r.Right) { x = r.X; y += h + gapY; }
             if (draw) Chip(g, x, y, w, h, text, color, dimmed);
@@ -371,7 +418,7 @@ internal sealed class FlexDashboard : IDisposable
                 Big(g, r.X, r.Y, cw - 6, "TEMP", temp, Text);
                 Big(g, r.X + cw, r.Y, cw - 6, "PULS", Num(v, "heart", "0"), Text);
                 Big(g, r.X + 2 * cw, r.Y, cw, "LUFT", air is null ? "-" : air.Value ? "OK" : "KEINE", air == false ? Bad : Good);
-            });
+            }, MinWidth: 240);
         string? ev = Str(v, "event");
         var banner = new Block(
             (g, w) => ev is null ? 0 : 30,
@@ -380,8 +427,8 @@ internal sealed class FlexDashboard : IDisposable
                 if (ev is null) return;
                 Color c = ev is "DEAD" or "DOWNED" ? Bad : Warn;
                 using (var pen = new Pen(c, 2f)) g.DrawRectangle(pen, r.X + 1, r.Y + 1, r.Width - 2, r.Height - 2);
-                DrawCentered(g, Fit(g, ev, value, r.Width - 8), value, c, r.X + r.Width / 2, r.Y + 6);
-            });
+                DrawShrunk(g, ev, value, c, r.X + 4, r.Y + 6, r.Width - 8, centre: true);
+            }, MinWidth: ev is null ? 0 : 160);
 
         if (body.Width / Math.Max(1, body.Height) >= 1.9f)
         {
@@ -400,7 +447,8 @@ internal sealed class FlexDashboard : IDisposable
         float cx = width / 2, cy = height / 2;
         using (var pen = new Pen(Frame, 2f)) g.DrawEllipse(pen, cx - 80, cy - 80, 160, 160);
         DrawCentered(g, "STAR CITIZEN", title, Text, cx, cy - 16);
-        DrawCentered(g, state == "menu" ? "warte auf Spawn" : "offline", label, Accent, cx, cy + 8);
+        DrawCentered(g, state switch { "menu" => "warte auf Spawn", "auth" => "Passphrase falsch", "stale" => "keine neuen Daten", "nopass" => "keine Passphrase im Spiel", _ => "offline" },
+            label, state is "auth" or "stale" or "nopass" ? Warn : Accent, cx, cy + 8);
         if (hint is not null) DrawCentered(g, hint, label, Warn, cx, Math.Min(cy + 100, height - 24));
     }
 
@@ -420,7 +468,7 @@ internal sealed class FlexDashboard : IDisposable
 
     private void Big(Graphics g, float x, float y, float width, string caption, string text, Color color)
     {
-        DrawText(g, caption, small, Dim, x, y);
+        DrawShrunk(g, caption, small, Dim, x, y, width, centre: false);
         DrawShrunk(g, text, big, color, x, y + 12, width, centre: false);
     }
 

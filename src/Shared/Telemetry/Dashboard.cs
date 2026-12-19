@@ -78,7 +78,7 @@ internal sealed class Dashboard : IDisposable
         string state = Str(v, "state") ?? "offline";
         if (state == "ship") lastShip = new Dictionary<string, object>(v, StringComparer.OrdinalIgnoreCase);
 
-        if (state is "offline" or "menu")
+        if (state is "offline" or "menu" or "auth" or "stale" or "nopass")
         {
             DrawOffline(g, state, Str(v, "idle_hint"), w, h);
             return bmp;
@@ -116,12 +116,7 @@ internal sealed class Dashboard : IDisposable
 
         // Centre: silhouette inside the shield ring, hull bar below.
         var box = new Rectangle(92, 42, 136, 168);
-        double? shield = Frac(v, "shield");
-        Color ring = dimmed ? Line : shield is null ? Line : shield < 0.25 ? Bad : shield < 0.6 ? Warn : Accent;
-        using (var pen = new Pen(Color.FromArgb(60, ring), 2f)) g.DrawEllipse(pen, box);
-        if (shield is { } s && !dimmed)
-            using (var pen = new Pen(ring, 5f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
-                if (s > 0.005) g.DrawArc(pen, box, -90, (float)(360 * Math.Clamp(s, 0, 1)));
+        ShieldRing.Draw(g, box, v, dimmed);
 
         Rectangle inner = Rectangle.Inflate(box, -22, -26);
         ships.Draw(g, inner, v, dimmed ? Dim : Accent, dimmed);
@@ -198,12 +193,7 @@ internal sealed class Dashboard : IDisposable
 
         // Ship in the shield ring on the left, flight values beside it.
         var box = new Rectangle(6, 38, 104, 128);
-        double? shield = Frac(v, "shield");
-        Color ring = dimmed ? Line : shield is null ? Line : shield < 0.25 ? Bad : shield < 0.6 ? Warn : Accent;
-        using (var pen = new Pen(Color.FromArgb(60, ring), 2f)) g.DrawEllipse(pen, box);
-        if (shield is { } s && !dimmed)
-            using (var pen = new Pen(ring, 5f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
-                if (s > 0.005) g.DrawArc(pen, box, -90, (float)(360 * Math.Clamp(s, 0, 1)));
+        ShieldRing.Draw(g, box, v, dimmed);
         ships.Draw(g, Rectangle.Inflate(box, -17, -20), v, dimmed ? Dim : Accent, dimmed);
         if (dimmed) DrawCentered(g, "NICHT AN BORD", small, Dim, box.X + box.Width / 2, box.Bottom - 17);
 
@@ -311,7 +301,8 @@ internal sealed class Dashboard : IDisposable
         int cx = width / 2, cy = height / 2;
         using (var pen = new Pen(Frame, 2f)) g.DrawEllipse(pen, cx - 80, cy - 80, 160, 160);
         DrawCentered(g, "STAR CITIZEN", title, Text, cx, cy - 16);
-        DrawCentered(g, state == "menu" ? "warte auf Spawn" : "offline", label, Accent, cx, cy + 8);
+        DrawCentered(g, state switch { "menu" => "warte auf Spawn", "auth" => "Passphrase falsch", "stale" => "keine neuen Daten", "nopass" => "keine Passphrase im Spiel", _ => "offline" },
+            label, state is "auth" or "stale" or "nopass" ? Warn : Accent, cx, cy + 8);
         // SC API idle timer: changes only at 15/10/5/3 min, so the display gets a new tile only then.
         if (hint is not null) DrawCentered(g, hint, label, Warn, cx, Math.Min(cy + 100, height - 24));
     }
@@ -494,5 +485,65 @@ internal sealed class Dashboard : IDisposable
     {
         ships.Dispose();
         small.Dispose(); label.Dispose(); value.Dispose(); big.Dispose(); title.Dispose(); chip.Dispose(); chipSmall.Dispose();
+    }
+}
+
+/// <summary>The shield ring round the ship picture, shared by both dashboards. SC 5.0 sends the shield per face
+/// (shields.faces, officially in the order Front, Back, Left, Right: 2 faces = front/back, 4 = quadrants): then each
+/// face gets its own sector (front up, back down, left/right at the sides), its arc as long and as coloured as that
+/// face is strong. A bubble shield (1 face) or only the overall level: the single arc from before.</summary>
+internal static class ShieldRing
+{
+    private static readonly Color Line = Color.FromArgb(70, 112, 140);
+    private static readonly Color Accent = Color.FromArgb(90, 220, 255);
+    private static readonly Color Warn = Color.FromArgb(255, 196, 30);
+    private static readonly Color Bad = Color.FromArgb(255, 85, 85);
+
+    private static Color Strength(double f) => f < 0.25 ? Bad : f < 0.6 ? Warn : Accent;
+
+    public static void Draw(Graphics g, RectangleF box, IReadOnlyDictionary<string, object> v, bool dimmed, float thickness = 5f)
+    {
+        double? level = Frac(v, "shield");
+        Color ring = dimmed || level is null ? Line : Strength(level.Value);
+        using (var pen = new Pen(Color.FromArgb(60, ring), 2f)) g.DrawEllipse(pen, box);
+        if (dimmed || level is null) return;
+
+        int faces = v.TryGetValue("shield_faces", out object? o) && o is long n ? (int)n : 0;
+        if (faces < 2)
+        {
+            if (level > 0.005)
+                using (var pen = new Pen(ring, thickness) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+                    g.DrawArc(pen, box, -90, (float)(360 * level.Value));
+            return;
+        }
+
+        // GDI angles: 0 = 3 o'clock, clockwise. Each sector: centre angle and width.
+        (string Key, float Centre, float Sweep)[] sectors = faces switch
+        {
+            2 => [("shield_front", 270, 180), ("shield_back", 90, 180)],
+            4 => [("shield_front", 270, 90), ("shield_right", 0, 90), ("shield_back", 90, 90), ("shield_left", 180, 90)],
+            _ => Enumerable.Range(0, faces).Select(i => ($"shield_f{i + 1}", 270f + 360f * i / faces, 360f / faces)).ToArray(),
+        };
+        const float Gap = 8;
+        foreach ((string key, float centre, float sweep) in sectors)
+            Sector(g, box, Frac(v, key), centre, sweep - Gap, thickness);
+
+    }
+
+    /// <summary>One face: a faint full-width track and, centred in it, an arc as long as the face is strong.</summary>
+    private static void Sector(Graphics g, RectangleF box, double? value, float centre, float sweep, float thickness)
+    {
+        using (var track = new Pen(Color.FromArgb(70, Line), thickness))
+            g.DrawArc(track, box, centre - sweep / 2, sweep);
+        if (value is not { } f || f <= 0.005) return;
+        float part = sweep * (float)f;
+        using var pen = new Pen(Strength(f), thickness) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+        g.DrawArc(pen, box, centre - part / 2, Math.Max(part, 1f));
+    }
+
+    private static double? Frac(IReadOnlyDictionary<string, object> v, string key)
+    {
+        if (!v.TryGetValue(key, out object? o) || o is not double d || double.IsNaN(d)) return null;
+        return Math.Clamp(d > 1.5 ? d / 100 : d, 0, 1);
     }
 }

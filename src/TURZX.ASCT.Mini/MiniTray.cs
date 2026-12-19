@@ -19,7 +19,8 @@ internal sealed class MiniTray : ApplicationContext
     private const string Title = "TURZX ASCT Mini";
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string RunValue = "TURZX ASCT Mini";
-    private const string OldRunValue = "TURZX SC Mini"; // autostart entry from before the ASCT rename
+    /// <summary>Autostart entry of versions before the rename to ASCT (Dec 2026).</summary>
+    private const string OldRunValue = "TURZX SC Mini";
 
     private readonly MiniSettings settings;
     private readonly NotifyIcon icon;
@@ -66,7 +67,10 @@ internal sealed class MiniTray : ApplicationContext
         }
 
         string shipsFolder = ShipsFolder.Path_;
-        _ = TelemetryReader.RunAsync(settings.Target, settings.GameLog, live, stop.Token);
+        // SC 5.0 passphrase: the one shared by all TURZX programs (older versions kept it in settings.json).
+        SharedPassphrase.Migrate(settings.Passphrase);
+        if (settings.Passphrase is not null && SharedPassphrase.Saved()) { settings.Passphrase = null; settings.Save(); }
+        _ = TelemetryReader.RunAsync(settings.Target, settings.GameLog, live, stop.Token, () => null);
         _ = Task.Run(() => RenderLoop(shipsFolder, stop.Token));
         UpdateTooltip();
     }
@@ -155,11 +159,17 @@ internal sealed class MiniTray : ApplicationContext
                 }
                 string summary = state == "ship" && values.TryGetValue("ship", out object? ship) && ship is string s && s.Length > 0
                     ? $"im Schiff ({s})"
-                    : state switch { "foot" => "zu Fuß", "menu" => "Menü / warte auf Spawn", "ship" => "im Schiff", _ => "offline" };
+                    : state switch
+                    {
+                        "foot" => "zu Fuß", "menu" => "Menü / warte auf Spawn", "ship" => "im Schiff",
+                        "auth" => "Passphrase abgelehnt (SC 5.0)", "stale" => "keine neuen Daten (Spiel hängt?)", "nopass" => "Spiel hat noch keine Passphrase", _ => "offline"
+                    };
                 if (summary != gameState)
                 {
                     gameState = summary;
                     ui.Post(_ => UpdateTooltip(), null);
+                    if (state == "auth")
+                        ui.Post(_ => icon.ShowBalloonTip(8000, Title, ScSetupForms.RefusedText, ToolTipIcon.Warning), null);
                 }
                 ui.Post(_ => preview?.Invalidate(), null);
             }
@@ -196,6 +206,8 @@ internal sealed class MiniTray : ApplicationContext
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Vorschau", null, (_, _) => ShowPreview());
         menu.Items.Add("Telemetrie in Star Citizen einschalten…", null, (_, _) => EnableTelemetry());
+        menu.Items.Add(new ToolStripMenuItem("Passphrase (SC 5.0)…", null, (_, _) => EditPassphrase())
+            { Checked = SharedPassphrase.Candidates(null, settings.GameLog).Count > 0 });
         menu.Items.Add("Schiffsbilder-Ordner öffnen", null, (_, _) => OpenFolder(ShipsFolder.Path_));
         menu.Items.Add(new ToolStripMenuItem("Sterne nach 15 min offline", null, (_, _) =>
         {
@@ -325,34 +337,16 @@ internal sealed class MiniTray : ApplicationContext
 
     private void EnableTelemetry()
     {
-        using var dialog = new FolderBrowserDialog
+        if (ScSetupForms.EnableTelemetry(Title, settings.GameFolder, settings.GameLog) is { } folder)
         {
-            Description = "Star-Citizen-Ordner wählen (z. B. …\\StarCitizen\\LIVE)",
-            UseDescriptionForTitle = true,
-            InitialDirectory = new[] { @"C:\Program Files\Roberts Space Industries\StarCitizen\LIVE", @"D:\Roberts Space Industries\StarCitizen\LIVE" }
-                .FirstOrDefault(Directory.Exists) ?? ""
-        };
-        if (dialog.ShowDialog() != DialogResult.OK)
-            return;
-        try
-        {
-            if (Setup.Enable(dialog.SelectedPath) != 0)
-            {
-                MessageBox.Show($"Ordner nicht gefunden: {dialog.SelectedPath}", Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-            MessageBox.Show(
-                "Telemetrie eingeschaltet (Benutzervariable GRPC_CLIENT_SERVER_ENABLED und user.cfg).\n\n" +
-                "Jetzt den RSI Launcher ganz beenden (auch das Tray-Symbol), neu starten und das Spiel starten. " +
-                "Werte kommen erst, wenn die Figur gespawnt ist.",
-                Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Security.SecurityException)
-        {
-            MessageBox.Show($"Fehler: {error.Message}\n\nEvtl. als Administrator starten (user.cfg unter Programme).",
-                Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            settings.GameFolder = folder;
+            settings.Save();
         }
     }
+
+    /// <summary>SC 5.0: the passphrase from the game's options, shared by all TURZX programs; used from the next
+    /// connect on (within 3 s).</summary>
+    private void EditPassphrase() => ScSetupForms.EditPassphrase(Title, settings.GameLog);
 
     private static void OpenFolder(string folder)
     {

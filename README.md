@@ -35,6 +35,15 @@ siehe [Lizenz](#lizenz).
 - Abgesteckte Displays werden automatisch wieder verbunden
 - Sterne als Bildschirmschoner, wenn das Spiel länger aus ist
 
+## Neu mit Star Citizen 5.0
+
+- Die Werte, die in 4.10 nur „-“ zeigten, sind jetzt da: **Schild, Hülle und Master Mode**. Der Schildring zeigt
+  dazu die **Schildseiten** (vorne, hinten, links, rechts). Das 3,5"-Layout bleibt wie in 4.10.
+- **Passphrase:** SC 5.0 verlangt eine Passphrase. Die Mini liest sie selbst aus dem Spielprofil – normalerweise
+  ist nichts einzutragen. Nur falls nötig: Tray › **Passphrase (SC 5.0)…** (gilt für alle ASCT-Programme).
+- Neue Hinweise auf dem Display: „Passphrase falsch“, „keine Passphrase im Spiel“, „keine neuen Daten“ (Spiel hängt).
+- Ausführlich (Spieloptionen, user.cfg, Datenschutz): [docs/asct-5.0-einrichtung.md](docs/asct-5.0-einrichtung.md)
+
 ## Download
 
 Fertige Programme gibt es unter **[Releases](../../releases/latest)**:
@@ -57,6 +66,8 @@ Die Telemetrie-Schnittstelle des Spiels ist standardmäßig aus. Im Tray-Menü
 
 - **4.x:** Benutzer-Umgebungsvariable `GRPC_CLIENT_SERVER_ENABLED=true` setzen
 - **5.x:** in `LIVE\user.cfg` die Zeile `server.game.telemetry.enabled = 1` eintragen
+- **5.0:** zusätzlich im Spiel unter Optionen › Comms, FOIP, VR & Head Tracking „Game Telemetry“ einschalten und
+  „Local Services Access“ auf „Local Only“ lassen. Die Passphrase kommt automatisch aus dem Spielprofil.
 
 Danach Star Citizen neu starten.
 

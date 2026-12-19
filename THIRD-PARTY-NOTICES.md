@@ -38,7 +38,10 @@ SOFTWARE.
 
 File: `src/Shared/Telemetry/Protos/sc_telemetry_v1.proto`
 
-Copied from https://github.com/SpartanWolf723/sc-telemetry-api (only `csharp_namespace` was changed). The
+Originally copied from https://github.com/SpartanWolf723/sc-telemetry-api (only `csharp_namespace` was changed);
+for Star Citizen 5.0 checked field by field against the official Cloud Imperium Games sources
+(https://github.com/cig-oss/sc-stardeck-plugin and the Star Citizen SDK 5.0.4,
+https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/api/) and wire-identical with them. The
 service, message and field names describe the local telemetry interface of the Star Citizen client by Cloud
 Imperium Games; they are reproduced only for interoperability. The PolyForm license of this project does not
 apply to this file.

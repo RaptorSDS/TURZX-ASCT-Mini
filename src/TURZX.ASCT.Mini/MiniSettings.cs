@@ -7,19 +7,24 @@ using TURZX.WinUsbDisplay.Studio.NativeTheme;
 
 namespace TURZX.StarCitizen.Mini;
 
-/// <summary>%APPDATA%\TURZX.SC.Mini\settings.json (folder name from before the ASCT rename): game address and the two displays.</summary>
+/// <summary>%APPDATA%\TURZX.SC.Mini\settings.json: game address and the two displays.</summary>
 internal sealed class MiniSettings
 {
     /// <summary>The game's local gRPC server.</summary>
     public string Target { get; set; } = "http://127.0.0.1:2942";
     /// <summary>Optional Game.log; when set, the server address is read from it on every connect.</summary>
     public string? GameLog { get; set; }
+    /// <summary>Older versions: the SC 5.0 passphrase. Now kept once for all TURZX programs (SharedPassphrase);
+    /// moved there at start.</summary>
+    public string? Passphrase { get; set; }
+    /// <summary>Star Citizen folder picked by hand for "Telemetrie einschalten" (LIVE, PTU …), when not found by itself.</summary>
+    public string? GameFolder { get; set; }
     public List<DisplaySlot> Displays { get; set; } = [];
     /// <summary>Stars drifting round the ring after 15 minutes offline or in the menu (screen saver).</summary>
     public bool Stars { get; set; } = true;
 
     internal static string Folder => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TURZX.SC.Mini") /* folder name kept, settings stay */;
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TURZX.SC.Mini");
 
     private static string File_ => Path.Combine(Folder, "settings.json");
 
