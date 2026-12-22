@@ -45,9 +45,21 @@ Für die Rückmeldung hilft die Statuszeile im Menü: Sie nennt Modell, Auflösu
 - Befehl `0C` startet ein Firmware-Update und wird nie gesendet.
 - Kleine SPI-Modelle der Familie (RGB565 statt JPEG) werden erkannt und abgelehnt.
 
-Protokollangaben aus [serial-lcd-panel-client](https://github.com/dinoyoshi/serial-lcd-panel-client),
-[EOne-Screen](https://github.com/knec14-sketch/EOne-Screen), [Ocypus-muzik-ekrani](https://github.com/bekirakcagoz/Ocypus-muzik-ekrani)
-und [hongtai-panel](https://github.com/kechie/hongtai-panel); der Code ist selbst geschrieben.
+## Quellen und Lizenzen
+
+Die Protokollangaben stammen aus diesen Projekten. Sie dienten nur zum Nachschlagen; der Code hier ist selbst
+geschrieben und enthält keine Dateien oder Codeteile daraus. Danke an alle Autoren.
+
+| Projekt | Lizenz | Urheber |
+| --- | --- | --- |
+| [bobtale/ocypus-screen](https://github.com/bobtale/ocypus-screen) | MIT | © 2026 BobTale |
+| [sebaestabien/unraid-ocypus-es55-display](https://github.com/sebaestabien/unraid-ocypus-es55-display) | MIT | © 2026 Unraid Ocypus ES55 Contributors |
+| [dinoyoshi/serial-lcd-panel-client](https://github.com/dinoyoshi/serial-lcd-panel-client) | MIT | © 2026 dinoyoshi |
+| [bekirakcagoz/Ocypus-muzik-ekrani](https://github.com/bekirakcagoz/Ocypus-muzik-ekrani) | MIT | © 2026 Müzik Ekranı contributors |
+| [Z3r02faq/SigmaWallpaperBridge](https://github.com/Z3r02faq/SigmaWallpaperBridge) | MIT | © 2026 Z3r02faq |
+| [knec14-sketch/EOne-Screen](https://github.com/knec14-sketch/EOne-Screen) | CC BY-NC-SA 4.0 | © 2026 EOne |
+| [syntensa/libre-panel](https://github.com/syntensa/libre-panel) | GPL-3.0-or-later | syntensa |
+| [kechie/hongtai-panel](https://github.com/kechie/hongtai-panel) | keine Lizenz angegeben | kechie |
 
 ## Offen
 

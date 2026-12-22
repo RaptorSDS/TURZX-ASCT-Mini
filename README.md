@@ -186,6 +186,15 @@ Jeder Push und Pull Request wird außerdem probeweise gebaut (Artefakte unter **
   Cloud Imperium Games.
 - **Star Citizen Wiki API** ([api.star-citizen.wiki](https://api.star-citizen.wiki), [StarCitizenWiki](https://github.com/StarCitizenWiki)):
   Liste aller Schiffe und Fahrzeuge für `ships/ship-kinds.json`.
+- **Ocypus Sigma ES55 (Alpha)**: Protokollangaben aus [ocypus-screen](https://github.com/bobtale/ocypus-screen) (MIT),
+  [unraid-ocypus-es55-display](https://github.com/sebaestabien/unraid-ocypus-es55-display) (MIT),
+  [serial-lcd-panel-client](https://github.com/dinoyoshi/serial-lcd-panel-client) (MIT),
+  [Ocypus-muzik-ekrani](https://github.com/bekirakcagoz/Ocypus-muzik-ekrani) (MIT),
+  [SigmaWallpaperBridge](https://github.com/Z3r02faq/SigmaWallpaperBridge) (MIT), [EOne-Screen](https://github.com/knec14-sketch/EOne-Screen) (CC
+  BY-NC-SA 4.0), [libre-panel](https://github.com/syntensa/libre-panel) (GPL-3.0-or-later), [hongtai-panel](https://github.com/kechie/hongtai-panel)
+  (keine Lizenz angegeben). Nur als Nachschlagequelle benutzt, kein Code übernommen.
+- **turing-smart-screen-python** ([github.com/mathoudebine/turing-smart-screen-python](https://github.com/mathoudebine/turing-smart-screen-python),
+  GPL-3.0): Beschreibung des XuanFang-Protokolls, kein Code übernommen.
 - NuGet-Pakete: Grpc.Net.Client und Grpc.Tools (Apache 2.0), Google.Protobuf (BSD-3-Clause),
   System.IO.Ports (MIT).
 

@@ -23,7 +23,8 @@ internal interface IEs55Link : IDisposable
 
 /// <summary>
 /// ALPHA: Ocypus Sigma ES55 (5.5", 960 x 480) and other HONGTAI / TXW818 displays (USB vendor 33C3, serial port).
-/// That the ES55 speaks this protocol is an assumption, not yet checked on real hardware.
+/// Protocol facts from public projects (list and licenses: docs/es55-display.md), no code taken from them;
+/// not yet checked on real hardware.
 /// The display takes whole JPEG frames only and falls back to its own start picture about 3 s after the last one,
 /// so one thread owns the port, repeats the newest frame and keeps live mode on between frames, never inside one.
 /// Command 0x0C starts a firmware update and must never be sent.
