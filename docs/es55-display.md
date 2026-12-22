@@ -1,24 +1,28 @@
 # Ocypus Sigma ES55 (5,5", 960 x 480) – Alpha
 
-ASCT Mini kann Bilder an das ES55 schicken. Status: **Alpha, noch nicht an echter Hardware getestet.**
-Dass das ES55 dieses Protokoll spricht (HONGTAI/TXW818, USB-Hersteller-ID `33C3`, COM-Port, JPEG-Vollbilder), ist eine
-Annahme. Getestet ist nur gegen ein simuliertes Display.
+ASCT Mini kann Bilder an das ES55 schicken. Status: **Alpha, von uns noch nicht an echter Hardware getestet**, nur gegen
+ein simuliertes Display. Das Protokoll selbst ist gesichert: Zwei unabhängige Projekte für das ES55
+([ocypus-screen](https://github.com/bobtale/ocypus-screen), [unraid-ocypus-es55-display](https://github.com/sebaestabien/unraid-ocypus-es55-display))
+nennen dieselbe USB-ID `33C3:7789` und dieselbe Übertragung (COM-Port, JPEG-Vollbilder mit Längen-Header und Prüfsumme).
 
 ## Zuerst prüfen
 
 1. **Ocypus Display** ganz beenden (auch im Tray), der COM-Port lässt sich nur einmal öffnen.
-2. Geräte-Manager → Anschlüsse (COM & LPT) → Eigenschaften → Details → Hardware-IDs: Steht dort `VID_33C3`, passt die Annahme.
-   Fehlt ein COM-Port mit dieser ID, funktioniert die Alpha mit diesem Display nicht.
+2. Geräte-Manager → Anschlüsse (COM & LPT) → Eigenschaften → Details → Hardware-IDs: Dort sollte
+   `VID_33C3&PID_7789` stehen. Fehlt ein COM-Port mit dieser ID, funktioniert die Alpha mit diesem Display nicht.
 
 ## ASCT Mini
 
 1. **Display 1 / 2 → Anschluss**: Der Port steht als `COMx (ES55)` in der Liste. Das Protokoll `Automatisch` reicht.
-2. **Ausrichtung → Quer**, wenn das Display liegt (beim ersten Start schon so eingestellt).
+2. Beim ersten Auswählen steht es auf **Hochkant** (480 x 960, z. B. rechts neben dem Bildschirm) und **Ansicht → Alles**:
+   Schiff, Spieler und darunter Standort, Quantum-Ziel, Mission, FPS, Server-FPS und Ping. Diese unteren Werte kommen nur
+   mit Star Citizen 5.0, FPS und Ping nur mit eingeschalteter Option „Debug Info“. Steht das Bild auf dem Kopf: **Um 180° drehen**.
+   Liegt das Display: **Ausrichtung → Quer**.
 3. **Layout**: flexibel in 960 x 480 (Standard) oder das 3,5"-Bild hochskaliert (720 x 480, Rand links und rechts schwarz).
 
 ## Wenn etwas nicht stimmt
 
-Im Menü **ES55 (Alpha)** gibt es zwei Schalter; es steht beim jeweiligen Display.
+Schalter dafür stehen im Menü **ES55 (Alpha)**; es steht beim jeweiligen Display.
 
 | Beobachtung | Versuch |
 | --- | --- |
@@ -47,6 +51,5 @@ und [hongtai-panel](https://github.com/kechie/hongtai-panel); der Code ist selbs
 
 ## Offen
 
-- USB-ID, Modell und Firmware des ES55
-- Bilder mit oder ohne Längen-Header
-- Wirkt der Helligkeitsbefehl (`03`)?
+- Test am echten Display, Modell und Firmware des ES55
+- Wirkt der Helligkeitsbefehl (`03`)? Ein ES55-Projekt benutzt ihn, das andere dunkelt das Bild ab.

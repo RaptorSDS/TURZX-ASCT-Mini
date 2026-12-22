@@ -57,7 +57,7 @@ internal sealed class MiniSettings
                 case NativeThemeProtocol.XuanFang when Displays[1].Port.Length == 0: Displays[1].Port = port; break;
                 case NativeThemeProtocol.Es55 when Displays.Find(d => d.Port.Length == 0) is { } free:
                     free.Port = port;
-                    free.Landscape = true;
+                    free.View = "all";
                     break;
             }
         }
@@ -91,7 +91,7 @@ internal sealed class DisplaySlot
     /// <summary>Large USB displays and the ES55 (long side 960 px or more): "flex" = the ASCT Web layout drawn at the panel's own
     /// resolution with the extra values, "scaled" = the 3.5" screen scaled up.</summary>
     public string Layout { get; set; } = "flex";
-    /// <summary>Flexible layout only: "both", "ship" or "player".</summary>
+    /// <summary>Flexible layout only: "both", "ship", "player" or "all" (with place, quantum travel, mission, performance).</summary>
     public string View { get; set; } = "both";
 
     /// <summary>Smallest long side (px) that gets the flexible layout: 4.6" (960 x 320) and up.</summary>
@@ -124,6 +124,7 @@ internal sealed class DisplaySlot
     {
         "ship" => FlexDashboard.Part.Ship,
         "player" => FlexDashboard.Part.Player,
+        "all" => FlexDashboard.Part.All,
         _ => FlexDashboard.Part.Both
     };
 

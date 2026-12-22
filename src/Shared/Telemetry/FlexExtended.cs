@@ -1,0 +1,99 @@
+using System.Drawing;
+using System.Globalization;
+
+namespace TURZX.StarCitizen.Bridge;
+
+/// <summary>
+/// Everything on one tall screen, for a display standing next to the monitor (ES55 upright, 480 x 960):
+/// ship, player, and below them place, quantum travel, mission and performance (SC 5.0 data).
+/// </summary>
+internal sealed partial class FlexDashboard
+{
+    private void DrawAll(Graphics g, RectangleF box, IReadOnlyDictionary<string, object> v,
+        IReadOnlyDictionary<string, object>? ship, bool dimmed, bool blinkOn)
+    {
+        if (box.Width >= box.Height * 1.15f)
+        {
+            float a = MathF.Round(box.Width * 0.45f), b = MathF.Round(box.Width * 0.7f);
+            DrawShip(g, new RectangleF(0, 0, a, box.Height), ship, dimmed, blinkOn);
+            DrawPlayer(g, new RectangleF(a + 1, 0, b - a - 1, box.Height), v);
+            DrawDetails(g, new RectangleF(b + 1, 0, box.Width - b - 1, box.Height), v, ship, dimmed);
+            VLine(g, a, 0, box.Height);
+            VLine(g, b, 0, box.Height);
+        }
+        else
+        {
+            float a = MathF.Round(box.Height * 0.48f), b = MathF.Round(box.Height * 0.71f);
+            DrawShip(g, new RectangleF(0, 0, box.Width, a), ship, dimmed, blinkOn);
+            DrawPlayer(g, new RectangleF(0, a + 1, box.Width, b - a - 1), v);
+            DrawDetails(g, new RectangleF(0, b + 1, box.Width, box.Height - b - 1), v, ship, dimmed);
+            HLine(g, a, 0, box.Width);
+            HLine(g, b, 0, box.Width);
+        }
+    }
+
+    /// <summary>Header = where you are; below it only what the game sends at the moment.</summary>
+    private void DrawDetails(Graphics g, RectangleF box, IReadOnlyDictionary<string, object> v,
+        IReadOnlyDictionary<string, object>? ship, bool dimmed)
+    {
+        // Quantum data only from the ship you sit in.
+        IReadOnlyDictionary<string, object> q = !dimmed && ship is not null ? ship : new Dictionary<string, object>();
+        double? crime = Dbl(v, "crimestat");
+        (string? badge, Color badgeColor) =
+            crime > 0 ? ($"CRIMESTAT {crime:0}", Bad)
+            : Bool(v, "armistice") == true ? ("SCHUTZZONE", Good)
+            : ((string?)null, Dim);
+        PageHeader(g, box, (Str(v, "location") ?? "Standort unbekannt").ToUpperInvariant(), badge, badgeColor);
+
+        bool travel = Str(q, "qt_state") == "TRAVEL";
+        double? eta = Dbl(q, "qt_eta");
+        var blocks = new List<Block>
+        {
+            Line2("QUANTUM-ZIEL", Str(q, "qt_dest")?.ToUpperInvariant() ?? "kein Ziel", Str(q, "qt_dest") is null ? Dim : Accent,
+                "DISTANZ · RESTZEIT", Str(q, "qt_dest") is null ? "-" : $"{Far(Dbl(q, "qt_dist"))} · {Duration(eta)}", Text),
+        };
+        if (Str(q, "qt_dest") is not null)
+            blocks.Add(Bars([(travel ? "FLUG" : "SPOOL", travel ? "qt_progress" : "qt_spool"),
+                ("KALIBRIERUNG", "qt_calib")], q, false));
+
+        if (Str(v, "mission") is { } mission)
+        {
+            string progress = Dbl(v, "mission_total") is { } total && total > 0 ? $"{Dbl(v, "mission_done") ?? 0:0}/{total:0}" : "";
+            string left = Dbl(v, "mission_left") is { } seconds ? Duration(seconds) : "";
+            string state = string.Join(" · ", new[] { progress, left }.Where(s => s.Length > 0));
+            blocks.Add(new Block(
+                (g, w) => 46,
+                (g, r) =>
+                {
+                    DrawText(g, "MISSION", small, Dim, r.X, r.Y);
+                    DrawRight(g, state, chip, Warn, r.Right, r.Y);
+                    DrawText(g, Fit(g, mission, chip, r.Width), chip, Text, r.X, r.Y + 14);
+                    DrawText(g, Fit(g, Str(v, "mission_goal") ?? "", small, r.Width), small, Dim, r.X, r.Y + 30);
+                }));
+        }
+        else
+            blocks.Add(Line2("MISSION", "keine verfolgt", Dim, "", "", Dim));
+
+        var net = new List<(string, Color)>();
+        if (Dbl(v, "fps") is { } fps) net.Add(($"FPS {fps:0}", fps < 30 ? Bad : fps < 45 ? Warn : Dim));
+        if (Dbl(v, "server_fps") is { } server) net.Add(($"SERVER {server:0}", server < 10 ? Bad : server < 20 ? Warn : Dim));
+        if (Dbl(v, "ping") is { } ping) net.Add(($"PING {ping:0}", ping > 150 ? Bad : ping > 80 ? Warn : Dim));
+        if (Frac(v, "vram") is { } vram) net.Add(($"VRAM {Percent(vram)}", vram > 0.95 ? Bad : Dim));
+        if (net.Count > 0) blocks.Add(ChipRow(net));
+
+        Column(g, Body(box), blocks);
+    }
+
+    /// <summary>Two captioned texts in one line, the right one aligned to the right edge.</summary>
+    private Block Line2(string caption, string text, Color color, string caption2, string text2, Color color2) => new(
+        (g, w) => 34,
+        (g, r) =>
+        {
+            float rightW = text2.Length > 0 ? Math.Min(g.MeasureString(text2, value).Width, r.Width * 0.6f) : 0;
+            DrawText(g, caption, small, Dim, r.X, r.Y);
+            DrawShrunk(g, text, value, color, r.X, r.Y + 13, r.Width - rightW - (rightW > 0 ? 8 : 0), centre: false);
+            if (rightW == 0) return;
+            DrawRight(g, caption2, small, Dim, r.Right, r.Y);
+            DrawShrunk(g, text2, value, color2, r.Right - rightW, r.Y + 13, rightW, centre: false);
+        }, MinWidth: text2.Length > 0 ? 280 : 160);
+}

@@ -304,7 +304,7 @@ internal sealed class MiniTray : ApplicationContext
             root.DropDownItems.Add(look);
 
             var view = new ToolStripMenuItem("Ansicht") { Enabled = flex };
-            foreach ((string value, string text) in new[] { ("both", "Beides (Schiff und Spieler)"), ("ship", "Schiff"), ("player", "Spieler") })
+            foreach ((string value, string text) in new[] { ("both", "Beides (Schiff und Spieler)"), ("ship", "Schiff"), ("player", "Spieler"), ("all", "Alles (auch Standort, Quantum, Mission, FPS)") })
                 view.DropDownItems.Add(new ToolStripMenuItem(text, null, (_, _) => Change(index, s => s.View = value))
                     { Checked = slot.View.Equals(value, StringComparison.OrdinalIgnoreCase) });
             root.DropDownItems.Add(view);
@@ -325,7 +325,16 @@ internal sealed class MiniTray : ApplicationContext
     private void Change(int index, Action<DisplaySlot> edit)
     {
         DisplaySlot slot = settings.Displays[index];
+        bool before = slot.IsEs55;
         edit(slot);
+        // An ES55 chosen for the first time stands upright and shows everything there is.
+        if (slot.IsEs55 && !before)
+        {
+            slot.Landscape = false;
+            slot.View = "all";
+        }
+        else if (before && !slot.IsEs55 && slot.Port.Length > 0 && slot.View == "all")
+            slot.View = "both";
         settings.Save();
         outputs[index].Apply(slot);
         UpdateTooltip();
