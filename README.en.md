@@ -46,6 +46,20 @@ The program itself (menus, messages) is in German. Menu names below are given in
   none yet), "keine neuen Daten" (no new data, game hangs).
 - Details (German: game options, user.cfg, privacy): [docs/asct-5.0-einrichtung.md](docs/asct-5.0-einrichtung.md)
 
+## Alpha: Ocypus Sigma ES55 (5.5")
+
+> 🧪 **Only in this branch (`alpha/es55`), not in `main` and not in the releases.** Not yet tested on real hardware,
+> so far only against a simulated display. Use at your own risk.
+
+- Supports the **Ocypus Sigma ES55** (5.5", 960 × 480, USB ID `33C3:7789`), **upright** (480 × 960) by default, e.g. next
+  to the monitor; landscape works too.
+- New view **Alles** (everything): ship, player and below them location, quantum target with distance and time left,
+  mission, FPS, server FPS and ping (the lower values need Star Citizen 5.0).
+- Close **Ocypus Display** first, then choose **Display 1 → Anschluss → `COMx (ES55)`** in the tray menu.
+- To try it, [build this branch yourself](#building-it-yourself). Feedback is welcome as a [GitHub issue](../../issues), ideally with the
+  status line from the menu (model and firmware).
+- Setup, troubleshooting and protocol (German): [docs/es55-display.md](docs/es55-display.md)
+
 ## Download
 
 Ready-made programs are under **[Releases](../../releases/latest)**:

@@ -44,6 +44,20 @@ siehe [Lizenz](#lizenz).
 - Neue Hinweise auf dem Display: „Passphrase falsch“, „keine Passphrase im Spiel“, „keine neuen Daten“ (Spiel hängt).
 - Ausführlich (Spieloptionen, user.cfg, Datenschutz): [docs/asct-5.0-einrichtung.md](docs/asct-5.0-einrichtung.md)
 
+## Alpha: Ocypus Sigma ES55 (5,5")
+
+> 🧪 **Nur in diesem Branch (`alpha/es55`), nicht in `main` und nicht in den Releases.** Noch nicht an echter Hardware
+> getestet, bisher nur gegen ein simuliertes Display. Benutzung auf eigenes Risiko.
+
+- Unterstützt das **Ocypus Sigma ES55** (5,5", 960 × 480, USB-ID `33C3:7789`), standardmäßig **hochkant** (480 × 960),
+  z. B. neben dem Bildschirm; quer geht auch.
+- Neue Ansicht **Alles**: Schiff, Spieler und darunter Standort, Quantum-Ziel mit Distanz und Restzeit, Mission,
+  FPS, Server-FPS und Ping (die unteren Werte ab Star Citizen 5.0).
+- Vorher **Ocypus Display** beenden, dann im Tray-Menü **Display 1 → Anschluss → `COMx (ES55)`** wählen.
+- Ausprobieren: diesen Branch [selbst bauen](#selbst-bauen). Rückmeldungen gern als [GitHub-Issue](../../issues), am besten mit
+  der Statuszeile aus dem Menü (Modell und Firmware).
+- Einrichtung, Fehlersuche und Protokoll: [docs/es55-display.md](docs/es55-display.md)
+
 ## Download
 
 Fertige Programme gibt es unter **[Releases](../../releases/latest)**:
