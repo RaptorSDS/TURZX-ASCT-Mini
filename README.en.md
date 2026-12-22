@@ -79,7 +79,7 @@ Then restart Star Citizen.
 | Menu | Effect |
 | --- | --- |
 | **Display 1 / Display 2 → Anschluss** (port) | Pick a COM port or `Aus` (off). Detected displays are labelled (`COM3 (Turzx)`, `COM7 (XuanFang)`), below them large Turzx USB displays (`USB 5.2 inch (1280x720)`). A port always belongs to one display only. |
-| **→ Protokoll** (protocol) | `Automatisch` (automatic, from the USB serial number, otherwise Turzx), `Turzx` or `XuanFang (Rev. B)` |
+| **→ Protokoll** (protocol) | `Automatisch` (automatic, from the USB serial number, otherwise Turzx), `Turzx`, `XuanFang (Rev. B)` or `Ocypus Sigma ES55` (alpha, not yet tested on real hardware, [German notes](docs/es55-display.md)) |
 | **→ Helligkeit** (brightness) | 0 (dark) to 100 %, applies immediately |
 | **→ Ausrichtung** (orientation) | `Hochkant` (portrait) 320 × 480 (ship top, pilot bottom) or `Quer 90°` (landscape) 480 × 320 (ship left, pilot right) |
 | **→ Um 180° drehen** (turn 180°), **Neu senden** (send again) | reopen the port and send the whole picture |

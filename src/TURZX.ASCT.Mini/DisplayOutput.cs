@@ -110,6 +110,7 @@ internal sealed class DisplayOutput : IDisposable
             {
                 if (stopping) return;
                 current = slot.Copy();
+                flexSize = slot.FlexSize();   // an ES55 is only known once Windows has seen it
                 restart = brightnessChanged = false;
             }
             if (current.Port.Length == 0)
@@ -148,8 +149,10 @@ internal sealed class DisplayOutput : IDisposable
                     if (stopping || restart) return;
             }
             SetStatus($"verbinde {label}…");
-            using INativeThemeDisplaySession session = NativeThemeDisplaySession.Open(protocol, settings.Port);
+            using INativeThemeDisplaySession session = NativeThemeDisplaySession.Open(protocol, settings.Port, settings.Es55);
             session.Start(shown.Width > shown.Height, settings.Invert, shown.Width, shown.Height, settings.BrightnessByte);
+            if (session.Details is { } details)
+                label += $" Alpha: {details}";
             SetStatus($"sende Bild an {label}…");
             session.SendFrame(shown);
             SetStatus($"läuft ({label})");
@@ -157,6 +160,7 @@ internal sealed class DisplayOutput : IDisposable
             while (true)
             {
                 signal.WaitOne(1000);
+                session.CheckAlive();
                 bool newBrightness;
                 int brightness;
                 lock (gate)
@@ -181,7 +185,7 @@ internal sealed class DisplayOutput : IDisposable
                 if (session.SendsWholeFrames)
                 {
                     if (changed.Count > 0)
-                        session.SendFrame(next);   // USB display: whole frame, scaled up
+                        session.SendFrame(next);   // USB display or ES55: whole frame, fitted to the panel
                 }
                 else
                     foreach (Rectangle region in changed)
@@ -192,7 +196,7 @@ internal sealed class DisplayOutput : IDisposable
         }
         catch (UnauthorizedAccessException)
         {
-            SetStatus($"Fehler: {settings.Port} ist belegt (Runner oder UsbMonitor offen?)");
+            SetStatus($"Fehler: {settings.Port} ist belegt (Runner, UsbMonitor oder Ocypus Display offen?)");
         }
         catch (Exception error) when (error is IOException or InvalidOperationException or ArgumentException
             or TimeoutException or InvalidDataException or NotSupportedException or System.ComponentModel.Win32Exception)

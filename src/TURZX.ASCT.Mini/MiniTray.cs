@@ -263,10 +263,23 @@ internal sealed class MiniTray : ApplicationContext
         root.DropDownItems.Add(portMenu);
 
         var protocol = new ToolStripMenuItem("Protokoll");
-        foreach ((string value, string text) in new[] { ("auto", "Automatisch"), ("turzx", "Turzx"), ("xuanfang", "XuanFang (Rev. B)") })
+        foreach ((string value, string text) in new[] { ("auto", "Automatisch"), ("turzx", "Turzx"), ("xuanfang", "XuanFang (Rev. B)"), ("es55", "Ocypus Sigma ES55 5,5\" (Alpha)") })
             protocol.DropDownItems.Add(new ToolStripMenuItem(text, null, (_, _) => Change(index, s => s.Protocol = value))
                 { Checked = slot.Protocol.Equals(value, StringComparison.OrdinalIgnoreCase) });
         root.DropDownItems.Add(protocol);
+
+        if (slot.IsEs55)
+        {
+            // Untested display: what may have to be tried by hand.
+            var es55 = new ToolStripMenuItem("ES55 (Alpha)");
+            foreach ((string value, string text) in new[] { ("auto", "Bildformat automatisch"), ("on", "Bilder mit Längen-Header"), ("off", "Bilder ohne Längen-Header") })
+                es55.DropDownItems.Add(new ToolStripMenuItem(text, null, (_, _) => Change(index, s => s.Es55Header = value))
+                    { Checked = slot.Es55Header.Equals(value, StringComparison.OrdinalIgnoreCase) });
+            es55.DropDownItems.Add(new ToolStripSeparator());
+            es55.DropDownItems.Add(new ToolStripMenuItem("Helligkeit im Bild abdunkeln", null, (_, _) => Change(index, s => s.Es55Dim = !s.Es55Dim))
+                { Checked = slot.Es55Dim });
+            root.DropDownItems.Add(es55);
+        }
 
         var brightness = new ToolStripMenuItem("Helligkeit");
         foreach (int level in new[] { 0, 10, 25, 50, 75, 100 })
@@ -279,7 +292,7 @@ internal sealed class MiniTray : ApplicationContext
             { Checked = slot.Brightness == level });
         root.DropDownItems.Add(brightness);
 
-        // Large USB displays (4.6" and up): the flexible ASCT Web layout with the extra values, or the 3.5" screen scaled up.
+        // Large displays (Turzx USB 4.6" and up, ES55): the flexible ASCT Web layout with the extra values, or the 3.5" screen scaled up.
         bool flex = slot.UsesFlex;
         if (slot.CanFlex)
         {

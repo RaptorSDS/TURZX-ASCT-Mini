@@ -76,7 +76,7 @@ Danach Star Citizen neu starten.
 | Menü | Wirkung |
 | --- | --- |
 | **Display 1 / Display 2 → Anschluss** | COM-Port wählen oder `Aus`. Erkannte Displays stehen dabei (`COM3 (Turzx)`, `COM7 (XuanFang)`), darunter große Turzx-USB-Displays (`USB 5.2 inch (1280x720)`). Ein Anschluss gehört immer nur einem Display. |
-| **→ Protokoll** | `Automatisch` (aus der USB-Seriennummer, sonst Turzx), `Turzx` oder `XuanFang (Rev. B)` |
+| **→ Protokoll** | `Automatisch` (aus der USB-Seriennummer, sonst Turzx), `Turzx`, `XuanFang (Rev. B)` oder `Ocypus Sigma ES55` (Alpha, noch nicht an echter Hardware getestet, siehe [docs/es55-display.md](docs/es55-display.md)) |
 | **→ Helligkeit** | 0 (dunkel) bis 100 %, wirkt sofort |
 | **→ Ausrichtung** | `Hochkant` 320 × 480 (Schiff oben, Pilot unten) oder `Quer 90°` 480 × 320 (Schiff links, Pilot rechts) |
 | **→ Um 180° drehen**, **Neu senden** | Anschluss neu öffnen und ganzes Bild senden |
