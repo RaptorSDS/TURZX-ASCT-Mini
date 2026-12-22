@@ -45,16 +45,12 @@ internal sealed partial class FlexDashboard
             : ((string?)null, Dim);
         PageHeader(g, box, (Str(v, "location") ?? "Standort unbekannt").ToUpperInvariant(), badge, badgeColor);
 
-        bool travel = Str(q, "qt_state") == "TRAVEL";
         double? eta = Dbl(q, "qt_eta");
         var blocks = new List<Block>
         {
             Line2("QUANTUM-ZIEL", Str(q, "qt_dest")?.ToUpperInvariant() ?? "kein Ziel", Str(q, "qt_dest") is null ? Dim : Accent,
                 "DISTANZ · RESTZEIT", Str(q, "qt_dest") is null ? "-" : $"{Far(Dbl(q, "qt_dist"))} · {Duration(eta)}", Text),
         };
-        if (Str(q, "qt_dest") is not null)
-            blocks.Add(Bars([(travel ? "FLUG" : "SPOOL", travel ? "qt_progress" : "qt_spool"),
-                ("KALIBRIERUNG", "qt_calib")], q, false));
 
         if (Str(v, "mission") is { } mission)
         {
