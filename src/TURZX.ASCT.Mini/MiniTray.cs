@@ -28,6 +28,7 @@ internal sealed class MiniTray : ApplicationContext
     private readonly ContextMenuStrip menu = new();
     private readonly SynchronizationContext ui;
     private readonly CancellationTokenSource stop = new();
+    private readonly EventWaitHandle showSignal;
     private readonly LiveState live = new();
     private readonly DisplayOutput[] outputs;
     private readonly Lock previewGate = new();
@@ -36,9 +37,10 @@ internal sealed class MiniTray : ApplicationContext
     private Form? preview;
     private IReadOnlyList<(string Port, string Label)> usbDisplays = [];
 
-    internal MiniTray(MiniSettings settings)
+    internal MiniTray(MiniSettings settings, EventWaitHandle showSignal)
     {
         this.settings = settings;
+        this.showSignal = showSignal;
         MigrateAutostart();
         ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
         icon = new NotifyIcon
@@ -51,6 +53,7 @@ internal sealed class MiniTray : ApplicationContext
         menu.Opening += (_, _) => BuildMenu();
         // Left click opens the same menu as the right click.
         icon.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) ShowMenu(); };
+        icon.BalloonTipClicked += (_, _) => ShowMenu();
 
         outputs = settings.Displays.Take(2).Select((slot, i) => new DisplayOutput(i + 1, slot)).ToArray();
         foreach (DisplayOutput output in outputs)
@@ -73,7 +76,17 @@ internal sealed class MiniTray : ApplicationContext
         if (settings.Passphrase is not null && SharedPassphrase.Saved()) { settings.Passphrase = null; settings.Save(); }
         _ = TelemetryReader.RunAsync(settings.Target, settings.GameLog, live, stop.Token, () => null);
         _ = Task.Run(() => RenderLoop(shipsFolder, stop.Token));
+        _ = Task.Run(() =>
+        {
+            while (!stop.IsCancellationRequested)
+            {
+                if (showSignal.WaitOne(400))
+                    ui.Post(_ => ShowMenu(), null);
+            }
+        });
         UpdateTooltip();
+        ui.Post(_ => icon.ShowBalloonTip(8000, Title,
+            Localizer.T("tray.running_hint"), ToolTipIcon.Info), null);
     }
 
     /// <summary>The ASCT Mini symbol (asct-mini.ico in the exe) in the tray size of this screen.</summary>
