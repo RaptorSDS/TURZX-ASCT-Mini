@@ -21,6 +21,9 @@ jobs:
         with:
           global-json-file: global.json
 
+      - name: Test localization
+        run: dotnet run --project tests/TURZX.ASCT.Mini.Tests
+
       - name: Version
         id: version
         shell: pwsh

@@ -30,13 +30,21 @@
     <Compile Include="../Shared/Display/*.cs" Link="Shared/Display/%(Filename)%(Extension)" />
     <!-- Star Citizen telemetry, values and the dashboard. -->
     <Compile Include="../Shared/Telemetry/*.cs" Link="Shared/Telemetry/%(Filename)%(Extension)" />
+    <!-- Lightweight key=value localizer shared with the dashboards. -->
+    <Compile Include="../Shared/Localization/*.cs" Link="Shared/Localization/%(Filename)%(Extension)" />
     <Protobuf Include="../Shared/Telemetry/Protos/sc_telemetry_v1.proto" GrpcServices="Client" Link="Protos/sc_telemetry_v1.proto" />
     <!-- Ship pictures as a folder next to the exe (own pictures can be added there). -->
     <None Include="../../ships/*.png;../../ships/ship-kinds.json;../../ships/README.txt" Link="ships/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <None Include="../../LICENSE.md;../../THIRD-PARTY-NOTICES.md" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <!-- Editable language catalogs next to the exe; embedded copies act as a fallback when the folder is missing. -->
+    <None Include="../../locales/*.ini" Link="locales/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="asct-mini.ico" LogicalName="asct-mini.ico" />
+    <EmbeddedResource Include="../../locales/*.ini" LogicalName="locales/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="TURZX.ASCT.Mini.Tests" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../TURZX.WinUsbDisplay/TURZX.WinUsbDisplay.csproj" />

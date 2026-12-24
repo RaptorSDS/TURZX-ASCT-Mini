@@ -23,7 +23,9 @@ Made by **Tobias Baumann ([@RaptorSDS](https://github.com/RaptorSDS))**. Non-com
 >   the displays connected by USB. Nothing goes to the network or the internet.
 > * Contact (support and privacy): Tobias, raptorsds@googlemail.com, or [GitHub issues](../../issues).
 
-The program itself (menus, messages) is in German. Menu names below are given in German with a translation.
+The program UI is available in English, German and Russian. By default it follows the Windows UI language
+(English if there is no matching translation). Menu names below are given in German with a translation; the
+same commands appear in the selected language. See [docs/LOCALIZATION.md](docs/LOCALIZATION.md).
 
 ## Features
 
@@ -52,8 +54,8 @@ Ready-made programs are under **[Releases](../../releases/latest)**:
 
 | File | Contents |
 | --- | --- |
-| `TURZX-ASCT-Mini-<version>-win-x64.zip` | `TURZX.ASCT.Mini.exe` + DLLs + `ships\` (small, needs the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)) |
-| `TURZX-ASCT-Mini-<version>-win-x64-standalone.zip` | one single EXE (~50 MB, runs without .NET installed) + `ships\` |
+| `TURZX-ASCT-Mini-<version>-win-x64.zip` | `TURZX.ASCT.Mini.exe` + DLLs + `ships\` + editable `locales\` (small, needs the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)) |
+| `TURZX-ASCT-Mini-<version>-win-x64-standalone.zip` | one single EXE (~50 MB, runs without .NET installed) + `ships\` + editable `locales\` |
 
 Unzip and start `TURZX.ASCT.Mini.exe`. The `ships` folder must be next to the EXE; without it simple outlines are
 drawn instead of pictures.
@@ -92,6 +94,17 @@ Then restart Star Citizen.
 On first start a Turzx port is assigned to display 1 and a XuanFang port to display 2 automatically. Settings are
 stored in `%APPDATA%\TURZX.SC.Mini\settings.json` (folder name from before the rename, so old settings are kept).
 No other program (e.g. the manufacturer's software) may use the same port at the same time.
+
+### Language
+
+Choose **Sprache / Language / Язык** in the tray menu: **Auto**, **English**, **Deutsch** or **Русский**. The
+choice is stored as `Language` in `%APPDATA%\TURZX.SC.Mini\settings.json` and applies immediately without a
+restart. `Auto` follows the Windows UI language (Russian/German if available, otherwise English).
+
+The interface and dashboard captions use editable UTF-8 `key=value` files in `locales\` (also embedded as a
+fallback). Missing keys or files fall back to English. Additional languages can be contributed as
+`locales\<code>.ini` without code changes; format, fallback and contribution notes are in
+[docs/LOCALIZATION.md](docs/LOCALIZATION.md).
 
 ### Your own ship pictures
 
@@ -162,8 +175,10 @@ Every push and pull request is also test-built (artifacts under **Actions**).
 | `src/TURZX.ASCT.Mini` | tray app: menu, settings, output to the displays |
 | `src/Shared/Display` | display protocols (Turzx serial, XuanFang Rev. B, scaled USB displays), port detection |
 | `src/Shared/Telemetry` | gRPC telemetry, values, dashboard drawing (3.5" and flexible), ship picture choice |
+| `src/Shared/Localization` | dependency-free INI localizer with embedded and external catalogs |
 | `src/TURZX.WinUsbDisplay` | WinUSB access to the large Turzx displays |
 | `ships` | ship class pictures and the mapping `ship-kinds.json` |
+| `locales` | editable language files, `locales/<code>.ini` |
 
 ## Sources and thanks
 

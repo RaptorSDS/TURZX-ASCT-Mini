@@ -5,6 +5,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Globalization;
 using System.Security.Cryptography;
+using TURZX.StarCitizen.Localization;
 using TURZX.WinUsbDisplay;
 
 namespace TURZX.WinUsbDisplay.Studio.NativeTheme;
@@ -74,13 +75,13 @@ internal sealed class WinUsbScaledSession : INativeThemeDisplaySession
     internal WinUsbScaledSession(string port)
     {
         if (!TryParse(port, out ushort productId, out int index))
-            throw new ArgumentException($"Unbekannter USB-Anschluss: {port}");
+            throw new ArgumentException(Localizer.F("error.usb.unknown_port", port));
         DisplayDevice? device = DisplayDevice.Discover(DisplayDevice.WinUsbDeviceInterface)
             .Where(d => d.Model.ProductId == productId).Skip(index - 1).FirstOrDefault();
         if (device is null)
         {
             string name = DisplayModel.Known.FirstOrDefault(m => m.ProductId == productId)?.Name ?? $"PID {productId:x4}";
-            throw new IOException($"USB-Display {name} nicht gefunden (angesteckt? WinUSB-Treiber installiert?)");
+            throw new IOException(Localizer.F("error.usb.not_found", name));
         }
         model = device.Model;
         byte[] key = DisplaySettings.ReadCommandKey();
