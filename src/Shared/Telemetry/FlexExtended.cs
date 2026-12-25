@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Globalization;
+using TURZX.StarCitizen.Localization;
 
 namespace TURZX.StarCitizen.Bridge;
 
@@ -40,16 +41,16 @@ internal sealed partial class FlexDashboard
         IReadOnlyDictionary<string, object> q = !dimmed && ship is not null ? ship : new Dictionary<string, object>();
         double? crime = Dbl(v, "crimestat");
         (string? badge, Color badgeColor) =
-            crime > 0 ? ($"CRIMESTAT {crime:0}", Bad)
-            : Bool(v, "armistice") == true ? ("SCHUTZZONE", Good)
+            crime > 0 ? (Localizer.F("nav.crimestat", crime.Value.ToString("0", CultureInfo.CurrentCulture)), Bad)
+            : Bool(v, "armistice") == true ? (Localizer.T("nav.armistice"), Good)
             : ((string?)null, Dim);
-        PageHeader(g, box, (Str(v, "location") ?? "Standort unbekannt").ToUpperInvariant(), badge, badgeColor);
+        PageHeader(g, box, (Str(v, "location") ?? Localizer.T("all.unknown_location")).ToUpperInvariant(), badge, badgeColor);
 
         double? eta = Dbl(q, "qt_eta");
         var blocks = new List<Block>
         {
-            Line2("QUANTUM-ZIEL", Str(q, "qt_dest")?.ToUpperInvariant() ?? "kein Ziel", Str(q, "qt_dest") is null ? Dim : Accent,
-                "DISTANZ · RESTZEIT", Str(q, "qt_dest") is null ? "-" : $"{Far(Dbl(q, "qt_dist"))} · {Duration(eta)}", Text),
+            Line2(Localizer.T("nav.quantum_target"), Str(q, "qt_dest")?.ToUpperInvariant() ?? Localizer.T("nav.no_target"), Str(q, "qt_dest") is null ? Dim : Accent,
+                Localizer.T("all.distance_eta"), Str(q, "qt_dest") is null ? "-" : $"{Far(Dbl(q, "qt_dist"))} · {Duration(eta)}", Text),
         };
 
         if (Str(v, "mission") is { } mission)
@@ -61,14 +62,14 @@ internal sealed partial class FlexDashboard
                 (g, w) => 46,
                 (g, r) =>
                 {
-                    DrawText(g, "MISSION", small, Dim, r.X, r.Y);
+                    DrawText(g, Localizer.T("page.mission.title"), small, Dim, r.X, r.Y);
                     DrawRight(g, state, chip, Warn, r.Right, r.Y);
                     DrawText(g, Fit(g, mission, chip, r.Width), chip, Text, r.X, r.Y + 14);
                     DrawText(g, Fit(g, Str(v, "mission_goal") ?? "", small, r.Width), small, Dim, r.X, r.Y + 30);
                 }));
         }
         else
-            blocks.Add(Line2("MISSION", "keine verfolgt", Dim, "", "", Dim));
+            blocks.Add(Line2(Localizer.T("page.mission.title"), Localizer.T("all.no_mission"), Dim, "", "", Dim));
 
         var net = new List<(string, Color)>();
         if (Dbl(v, "fps") is { } fps) net.Add(($"FPS {fps:0}", fps < 30 ? Bad : fps < 45 ? Warn : Dim));
@@ -89,7 +90,12 @@ internal sealed partial class FlexDashboard
             DrawText(g, caption, small, Dim, r.X, r.Y);
             DrawShrunk(g, text, value, color, r.X, r.Y + 13, r.Width - rightW - (rightW > 0 ? 8 : 0), centre: false);
             if (rightW == 0) return;
-            DrawRight(g, caption2, small, Dim, r.Right, r.Y);
+            // Narrow column (ES55 lying, 960 x 480): the right caption gets smaller instead of running into the left one.
+            float room = r.Width - g.MeasureString(caption, small).Width - 8;
+            if (g.MeasureString(caption2, small).Width <= room)
+                DrawRight(g, caption2, small, Dim, r.Right, r.Y);
+            else
+                DrawShrunk(g, caption2, small, Dim, r.Right - room, r.Y, room, centre: false);
             DrawShrunk(g, text2, value, color2, r.Right - rightW, r.Y + 13, rightW, centre: false);
         }, MinWidth: text2.Length > 0 ? 280 : 160);
 }

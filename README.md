@@ -24,6 +24,23 @@ siehe [Lizenz](#lizenz).
 >   per USB angeschlossenen Displays. Nichts geht ins Netz oder ins Internet.
 > * Kontakt (Support und Datenschutz): Tobias, raptorsds@googlemail.com, oder [GitHub-Issues](../../issues).
 
+## Sprache
+
+Die Oberfläche gibt es auf **Englisch und Deutsch**. Im Tray-Menü unter **Sprache / Language** wählst du
+**Automatisch**, **English**, **Deutsch** oder deine eigene Sprache aus `other.ini`. Die Auswahl wird als
+`Language` in `%APPDATA%\TURZX.SC.Mini\settings.json` gespeichert und wirkt sofort ohne Neustart.
+
+- Branch **`main`** (die Releases) startet auf **Englisch**, Branch **`deutsch`** startet auf **Deutsch**;
+  sonst sind beide gleich und können jederzeit umschalten.
+- **Weitere Sprachen** fügst du selbst hinzu: `locales\other.ini` neben der EXE übersetzen, `locale.name` auf
+  den Namen der Sprache setzen, neu starten. Gepflegt werden nur Englisch und Deutsch, andere Sprachen kann ich
+  nicht kontrollieren und nehme sie deshalb nicht auf.
+
+Die Texte liegen als editierbare UTF-8-Dateien `key=value` in `locales\` (zusätzlich als eingebettete
+Rückfallebene). Fehlende Schlüssel oder Dateien fallen auf Englisch zurück. Format und Hinweise:
+[docs/LOCALIZATION.md](docs/LOCALIZATION.md). Die Sprachumschaltung stammt aus einem Pull Request von
+[@sKeepers](https://github.com/sKeepers) – danke!
+
 ## Funktionen
 
 - Ein Programm, kein Hintergrunddienst: Telemetrie (gRPC, `127.0.0.1:2942`) → Dashboard → COM-Port
@@ -64,8 +81,8 @@ Fertige Programme gibt es unter **[Releases](../../releases/latest)**:
 
 | Datei | Inhalt |
 | --- | --- |
-| `TURZX-ASCT-Mini-<version>-win-x64.zip` | `TURZX.ASCT.Mini.exe` + DLLs + `ships\` (klein, braucht die [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)) |
-| `TURZX-ASCT-Mini-<version>-win-x64-standalone.zip` | eine einzelne EXE (~50 MB, läuft ohne installiertes .NET) + `ships\` |
+| `TURZX-ASCT-Mini-<version>-win-x64.zip` | `TURZX.ASCT.Mini.exe` + DLLs + `ships\` + editierbares `locales\` (klein, braucht die [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)) |
+| `TURZX-ASCT-Mini-<version>-win-x64-standalone.zip` | eine einzelne EXE (~50 MB, läuft ohne installiertes .NET) + `ships\` + editierbares `locales\` |
 
 ZIP entpacken, `TURZX.ASCT.Mini.exe` starten. Der Ordner `ships` muss neben der EXE liegen; ohne ihn werden
 einfache Umrisse statt Bilder gezeichnet.
@@ -174,8 +191,10 @@ Jeder Push und Pull Request wird außerdem probeweise gebaut (Artefakte unter **
 | `src/TURZX.ASCT.Mini` | Tray-App: Menü, Einstellungen, Ausgabe an die Displays |
 | `src/Shared/Display` | Display-Protokolle (Turzx seriell, XuanFang Rev. B, skalierte USB-Displays), Port-Erkennung |
 | `src/Shared/Telemetry` | gRPC-Telemetrie, Werte, Dashboard-Zeichnung (3,5" und flexibel), Schiffsbilder-Auswahl |
+| `src/Shared/Localization` | schlanker INI-Localizer mit eingebetteten und externen Katalogen |
 | `src/TURZX.WinUsbDisplay` | WinUSB-Zugriff auf die großen Turzx-Displays |
 | `ships` | Schiffsklassen-Bilder und Zuordnung `ship-kinds.json` |
+| `locales` | editierbare Sprachdateien, `locales/<code>.ini` |
 
 ## Quellen und Danksagung
 

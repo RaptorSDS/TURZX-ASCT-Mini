@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Windows.Forms;
+using TURZX.StarCitizen.Localization;
 
 namespace TURZX.StarCitizen.Bridge;
 
@@ -22,8 +23,7 @@ internal static class ScSetupForms
         {
             string list = string.Join("\n", folders.Select(f => $"  • {f}   ({TelemetrySwitch.CfgState(f)})"));
             DialogResult answer = MessageBox.Show(
-                "Gefundene Star-Citizen-Ordner:\n" + list + "\n\n" +
-                "Ja = in allen einschalten\nNein = anderen Ordner wählen\nAbbrechen = nichts ändern",
+                Localizer.F("telemetry.dialog.found", list),
                 title, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
             if (answer == DialogResult.Cancel) return null;
             if (answer == DialogResult.No) folders = [];
@@ -32,13 +32,13 @@ internal static class ScSetupForms
         {
             using var dialog = new FolderBrowserDialog
             {
-                Description = "Star-Citizen-Ordner wählen (z. B. …\\StarCitizen\\LIVE oder PTU)",
+                Description = Localizer.T("telemetry.dialog.choose_folder"),
                 UseDescriptionForTitle = true,
             };
             if (dialog.ShowDialog() != DialogResult.OK) return null;
             if (TelemetrySwitch.ResolveFolder(dialog.SelectedPath) is not { } folder)
             {
-                MessageBox.Show($"Ordner nicht gefunden: {dialog.SelectedPath}", title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(Localizer.F("telemetry.dialog.folder_not_found", dialog.SelectedPath), title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return null;
             }
             folders = [folder];
@@ -49,16 +49,16 @@ internal static class ScSetupForms
         {
             List<string> lines = TelemetrySwitch.EnableAll(folders, actions: false);
             if (GameProfile.External(gameLog))
-                lines.Add("ACHTUNG: „Local Services Access“ steht auf „External“ (user.cfg grpc.client.server.external = 1). Das Spiel ist dann unverschlüsselt im ganzen Netz erreichbar – für ASCT nicht nötig, bitte auf „Local Only“ stellen.");
+                lines.Add(Localizer.T("telemetry.external_warning"));
             MessageBox.Show(
                 string.Join("\n", lines) + "\n\n" + TelemetrySwitch.RestartHint + "\n\n" +
                 TelemetrySwitch.GameOptionsHint(actions: false, debugInfo: false) + "\n\n" +
-                "Die Passphrase liest das Programm selbst aus dem Spielprofil. Nur wenn das nicht klappt, im Tray-Menü unter „Passphrase (SC 5.0)…“ einfügen.",
+                Localizer.T("telemetry.dialog.passphrase_note"),
                 title, MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Security.SecurityException)
         {
-            MessageBox.Show($"Fehler: {error.Message}\n\nEvtl. als Administrator starten (user.cfg unter Programme).",
+            MessageBox.Show(Localizer.F("telemetry.dialog.write_error", error.Message),
                 title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         return picked;
@@ -78,24 +78,21 @@ internal static class ScSetupForms
 
         using var form = new Form
         {
-            Text = title + " – Passphrase (SC 5.0)", FormBorderStyle = FormBorderStyle.FixedDialog,
+            Text = Localizer.F("passphrase.window_title", title), FormBorderStyle = FormBorderStyle.FixedDialog,
             MaximizeBox = false, MinimizeBox = false, StartPosition = FormStartPosition.CenterScreen,
-            ClientSize = new Size(440, 196), AutoScaleMode = AutoScaleMode.Dpi
+            ClientSize = new Size(440, 224), AutoScaleMode = AutoScaleMode.Dpi
         };
         var info = new Label
         {
-            Text = "Normalerweise nicht nötig: die Passphrase wird selbst aus dem Spielprofil gelesen.\n" +
-                   $"Jetzt: {SharedPassphrase.Status(gameLog)}\n" +
-                   "Sonst im Spiel: Optionen › Comms, FOIP, VR & Head Tracking › „Game Telemetry Passphrase“\n" +
-                   "anklicken (kopiert sie) und hier „Einfügen“. Gilt für alle TURZX-Programme.",
-            Location = new Point(12, 10), Size = new Size(416, 80)
+            Text = Localizer.F("passphrase.info", SharedPassphrase.Status(gameLog)),
+            Location = new Point(12, 10), Size = new Size(416, 108)
         };
         var box = new TextBox
         {
             Text = fromClipboard ? clip : current ?? "", UseSystemPasswordChar = true,
-            Location = new Point(12, 96), Width = 330, MaxLength = SharedPassphrase.MaxLength
+            Location = new Point(12, 124), Width = 330, MaxLength = SharedPassphrase.MaxLength
         };
-        var paste = new Button { Text = "Einfügen", Location = new Point(348, 94), Width = 80 };
+        var paste = new Button { Text = Localizer.T("passphrase.paste"), Location = new Point(348, 122), Width = 80 };
         paste.Click += (_, _) =>
         {
             try { if (Clipboard.ContainsText() && SharedPassphrase.Clean(Clipboard.GetText()) is { } text) box.Text = text; }
@@ -103,29 +100,28 @@ internal static class ScSetupForms
         };
         var note = new Label
         {
-            Text = fromClipboard ? "Aus der Zwischenablage übernommen – mit OK speichern." : "",
-            ForeColor = Color.DarkGreen, Location = new Point(12, 124), AutoSize = true
+            Text = fromClipboard ? Localizer.T("passphrase.from_clipboard") : "",
+            ForeColor = Color.DarkGreen, Location = new Point(12, 152), AutoSize = true
         };
-        var show = new CheckBox { Text = "anzeigen", Location = new Point(12, 156), AutoSize = true };
+        var show = new CheckBox { Text = Localizer.T("passphrase.show"), Location = new Point(12, 184), AutoSize = true };
         show.CheckedChanged += (_, _) => box.UseSystemPasswordChar = !show.Checked;
-        var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, Location = new Point(272, 156), Width = 75 };
-        var cancel = new Button { Text = "Abbrechen", DialogResult = DialogResult.Cancel, Location = new Point(353, 156), Width = 75 };
+        var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, Location = new Point(272, 184), Width = 75 };
+        var cancel = new Button { Text = Localizer.T("passphrase.cancel"), DialogResult = DialogResult.Cancel, Location = new Point(353, 184), Width = 75 };
         form.Controls.AddRange([info, box, paste, note, show, ok, cancel]);
         form.AcceptButton = ok;
         form.CancelButton = cancel;
         if (form.ShowDialog() != DialogResult.OK) return false;
         if (SharedPassphrase.Clean(box.Text) is { } typed && !SharedPassphrase.IsValid(typed))
         {
-            MessageBox.Show("Die Passphrase darf nur normale Zeichen ohne Umlaute enthalten (ASCII), höchstens 128.",
+            MessageBox.Show(Localizer.T("passphrase.invalid"),
                 title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return false;
         }
         if (SharedPassphrase.Save(box.Text)) return true;
-        MessageBox.Show($"{SharedPassphrase.File_} lässt sich nicht schreiben.", title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        MessageBox.Show(Localizer.F("passphrase.save_failed", SharedPassphrase.File_), title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
         return false;
     }
 
     /// <summary>Balloon text when the game refuses the passphrase (wrong, missing or made new in the game).</summary>
-    public const string RefusedText =
-        "Star Citizen lehnt die Passphrase ab (neu erzeugt?). Meist reicht es, kurz zu warten (das Spielprofil wird neu gelesen). Sonst im Spiel unter Optionen › Comms, FOIP … anklicken und im Tray-Menü „Passphrase (SC 5.0)…“ einfügen.";
+    public static string RefusedText => Localizer.T("passphrase.refused");
 }

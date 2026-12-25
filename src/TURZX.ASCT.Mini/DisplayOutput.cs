@@ -1,6 +1,7 @@
 using System.Drawing;
 using TURZX.NativeTheme.Runner;
 using TURZX.StarCitizen.Bridge;
+using TURZX.StarCitizen.Localization;
 using TURZX.WinUsbDisplay.Studio.NativeTheme;
 
 namespace TURZX.StarCitizen.Mini;
@@ -14,7 +15,7 @@ internal sealed class DisplayOutput : IDisposable
 {
     private static readonly TimeSpan RetryAfter = TimeSpan.FromSeconds(5);
 
-    private readonly string name;
+    private readonly int index;
     private readonly Lock gate = new();
     private readonly AutoResetEvent signal = new(false);
     private readonly Thread thread;
@@ -22,16 +23,20 @@ internal sealed class DisplayOutput : IDisposable
     private Size? flexSize;
     private Bitmap? pending;
     private bool restart, brightnessChanged, stopping;
+    private volatile StatusMessage status = new("display.status.off", [], false);
 
-    internal string Status { get; private set; } = "Aus";
+    private sealed record StatusMessage(string Key, object?[] Args, bool IsError);
+
+    internal string Status => Localizer.F(status.Key, status.Args);
+    internal bool IsError => status.IsError;
     internal event Action? StatusChanged;
 
-    internal DisplayOutput(string name, DisplaySlot slot)
+    internal DisplayOutput(int index, DisplaySlot slot)
     {
-        this.name = name;
+        this.index = index;
         this.slot = slot.Copy();
         flexSize = this.slot.FlexSize();
-        thread = new Thread(Run) { IsBackground = true, Name = name };
+        thread = new Thread(Run) { IsBackground = true, Name = $"Display {index}" };
         thread.Start();
     }
 
@@ -115,7 +120,7 @@ internal sealed class DisplayOutput : IDisposable
             }
             if (current.Port.Length == 0)
             {
-                SetStatus("Aus");
+                SetStatus("display.status.off", false);
                 signal.WaitOne();
                 continue;
             }
@@ -132,7 +137,11 @@ internal sealed class DisplayOutput : IDisposable
         (NativeThemeProtocol protocol, string? problem) = settings.Resolve();
         if (problem is not null)
         {
-            SetStatus($"Fehler: {problem}");
+            NativeThemeProtocol wanted = NativeThemeDisplaySession.ParseProtocol(settings.Protocol);
+            if (PortIdentity.Detect(settings.Port) is { } detected && detected != wanted)
+                SetStatus("display.error.wrong_protocol", true, PortIdentity.Name(detected), PortIdentity.Name(wanted));
+            else
+                SetStatus("display.status.error_problem", true, problem);
             return;
         }
         string label = WinUsbScaledSession.IsUsbPort(settings.Port)
@@ -148,14 +157,14 @@ internal sealed class DisplayOutput : IDisposable
                 lock (gate)
                     if (stopping || restart) return;
             }
-            SetStatus($"verbinde {label}…");
+            SetStatus("display.status.connecting", false, label);
             using INativeThemeDisplaySession session = NativeThemeDisplaySession.Open(protocol, settings.Port, settings.Es55);
             session.Start(shown.Width > shown.Height, settings.Invert, shown.Width, shown.Height, settings.BrightnessByte);
             if (session.Details is { } details)
                 label += $" Alpha: {details}";
-            SetStatus($"sende Bild an {label}…");
+            SetStatus("display.status.sending", false, label);
             session.SendFrame(shown);
-            SetStatus($"läuft ({label})");
+            SetStatus("display.status.running", false, label);
 
             while (true)
             {
@@ -196,12 +205,12 @@ internal sealed class DisplayOutput : IDisposable
         }
         catch (UnauthorizedAccessException)
         {
-            SetStatus($"Fehler: {settings.Port} ist belegt (Runner, UsbMonitor oder Ocypus Display offen?)");
+            SetStatus("display.status.port_busy", true, settings.Port);
         }
         catch (Exception error) when (error is IOException or InvalidOperationException or ArgumentException
             or TimeoutException or InvalidDataException or NotSupportedException or System.ComponentModel.Win32Exception)
         {
-            SetStatus($"Fehler {settings.Port}: {error.Message}");
+            SetStatus("display.status.error_port", true, settings.Port, error.Message);
         }
         finally
         {
@@ -209,10 +218,10 @@ internal sealed class DisplayOutput : IDisposable
         }
     }
 
-    private void SetStatus(string status)
+    private void SetStatus(string key, bool isError, params object?[] args)
     {
-        if (status == Status) return;
-        Status = status;
+        if (status.Key == key && status.IsError == isError && status.Args.SequenceEqual(args)) return;
+        status = new StatusMessage(key, args, isError);
         StatusChanged?.Invoke();
     }
 
@@ -228,5 +237,5 @@ internal sealed class DisplayOutput : IDisposable
         }
     }
 
-    public override string ToString() => $"{name}: {Status}";
+    public override string ToString() => Localizer.F("display.with_status", Localizer.F("display.name", index), Status);
 }

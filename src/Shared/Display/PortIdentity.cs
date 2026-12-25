@@ -1,4 +1,5 @@
 using Microsoft.Win32;
+using TURZX.StarCitizen.Localization;
 using TURZX.WinUsbDisplay.Studio.NativeTheme;
 
 namespace TURZX.NativeTheme.Runner;
@@ -33,7 +34,7 @@ internal static class PortIdentity
     /// <summary>Reason not to open the port with this protocol, or null when it is fine.</summary>
     internal static string? Mismatch(NativeThemeProtocol wanted, NativeThemeProtocol? detected) =>
         detected is { } found && found != wanted
-            ? $"Am Port hängt ein {Name(found)}-Display, eingestellt ist {Name(wanted)}. Nichts gesendet."
+            ? Localizer.F("display.error.wrong_protocol", Name(found), Name(wanted))
             : null;
 
     internal static string Name(NativeThemeProtocol protocol) =>

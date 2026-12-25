@@ -4,6 +4,7 @@ using System.IO;
 using System.IO.Ports;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using TURZX.StarCitizen.Localization;
 
 namespace TURZX.WinUsbDisplay.Studio.NativeTheme;
 
@@ -76,8 +77,8 @@ internal sealed class Es55SerialSession : INativeThemeDisplaySession
     public bool SendsWholeFrames => true;
 
     public string? Details => Info is { } info
-        ? string.Create(CultureInfo.InvariantCulture,
-            $"{info.Model} {info.Width}x{info.Height}, FW {info.Version}, {(header ? "mit" : "ohne")} Längen-Header")
+        ? Localizer.F(header ? "es55.details.header" : "es55.details.no_header",
+            info.Model, $"{info.Width}x{info.Height}", info.Version)
         : null;
 
     /// <summary>Clears a half-sent picture, asks the display who it is and starts the sending thread.</summary>
@@ -145,11 +146,11 @@ internal sealed class Es55SerialSession : INativeThemeDisplaySession
 
     private byte[] BuildFrame(Bitmap bitmap)
     {
-        Es55Info info = Info ?? throw new InvalidOperationException("Start fehlt.");
+        Es55Info info = Info ?? throw new InvalidOperationException("Start() was not called.");
         double light = options.SoftwareDim ? brightness / 255.0 : 1;
         byte[] jpeg = WinUsbScaledSession.Compose(bitmap, info.Width, info.Height, invert, MaxJpegBytes, light);
         if (jpeg.Length > MaxJpegBytes)
-            throw new InvalidDataException($"Bild ist mit {jpeg.Length / 1024} KB zu groß für das ES55.");
+            throw new InvalidDataException(Localizer.F("error.es55.too_big", jpeg.Length / 1024));
         return BuildImagePacket(jpeg, header);
     }
 
@@ -217,9 +218,9 @@ internal sealed class Es55SerialSession : INativeThemeDisplaySession
             if (count > 0 && Es55Info.Find(received.ToArray()) is { } info)
                 return info.IsSupported
                     ? info
-                    : throw new IOException($"Display {info.Model} erwartet keine JPEG-Bilder und wird nicht unterstützt.");
+                    : throw new IOException(Localizer.F("error.es55.no_jpeg", info.Model));
         }
-        throw new IOException("Keine Antwort auf die ES55-Abfrage. Richtiger Anschluss? Ocypus Display beendet?");
+        throw new IOException(Localizer.T("error.es55.no_answer"));
     }
 
     /// <summary>55 AA, length of the whole frame, command, data, byte sum; both numbers little endian.</summary>
@@ -330,7 +331,7 @@ internal sealed class Es55SerialSession : INativeThemeDisplaySession
             }
             catch (TimeoutException error)
             {
-                throw new IOException("Das Display nimmt keine Daten mehr an.", error);
+                throw new IOException(Localizer.T("error.es55.no_data"), error);
             }
         }
 
@@ -382,7 +383,7 @@ internal sealed record Es55Info(int Width, int Height, string Model, string Vers
             JsonElement data = root.TryGetProperty("data", out JsonElement inner) ? inner : root;
             int width = Number(data, "width"), height = Number(data, "height");
             if (width is < 16 or > 4096 || height is < 16 or > 4096)
-                throw new IOException($"Das Display meldet eine unbrauchbare Auflösung ({width}x{height}).");
+                throw new IOException(Localizer.F("error.es55.bad_size", $"{width}x{height}"));
             // Panels turned by 90 or 270 degrees report the size before the turn.
             if (Number(data, "angle") is 90 or 270)
                 (width, height) = (height, width);
@@ -390,7 +391,7 @@ internal sealed record Es55Info(int Width, int Height, string Model, string Vers
         }
         catch (Exception error) when (error is JsonException or InvalidOperationException)
         {
-            throw new IOException("Die Antwort des Displays ist nicht lesbar.", error);
+            throw new IOException(Localizer.T("error.es55.unreadable"), error);
         }
     }
 

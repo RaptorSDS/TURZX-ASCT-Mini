@@ -6,6 +6,7 @@ using Microsoft.Win32;
 using TURZX.NativeTheme.Runner;
 using TURZX.StarCitizen.Bridge;
 using TURZX.StarCitizen.Bridge.Telemetry;
+using TURZX.StarCitizen.Localization;
 using TURZX.WinUsbDisplay.Studio.NativeTheme;
 
 namespace TURZX.StarCitizen.Mini;
@@ -27,6 +28,7 @@ internal sealed class MiniTray : ApplicationContext
     private readonly ContextMenuStrip menu = new();
     private readonly SynchronizationContext ui;
     private readonly CancellationTokenSource stop = new();
+    private readonly EventWaitHandle showSignal;
     private readonly LiveState live = new();
     private readonly DisplayOutput[] outputs;
     private readonly Lock previewGate = new();
@@ -35,9 +37,10 @@ internal sealed class MiniTray : ApplicationContext
     private Form? preview;
     private IReadOnlyList<(string Port, string Label)> usbDisplays = [];
 
-    internal MiniTray(MiniSettings settings)
+    internal MiniTray(MiniSettings settings, EventWaitHandle showSignal)
     {
         this.settings = settings;
+        this.showSignal = showSignal;
         MigrateAutostart();
         ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
         icon = new NotifyIcon
@@ -50,8 +53,9 @@ internal sealed class MiniTray : ApplicationContext
         menu.Opening += (_, _) => BuildMenu();
         // Left click opens the same menu as the right click.
         icon.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) ShowMenu(); };
+        icon.BalloonTipClicked += (_, _) => ShowMenu();
 
-        outputs = settings.Displays.Take(2).Select((slot, i) => new DisplayOutput($"Display {i + 1}", slot)).ToArray();
+        outputs = settings.Displays.Take(2).Select((slot, i) => new DisplayOutput(i + 1, slot)).ToArray();
         foreach (DisplayOutput output in outputs)
         {
             DisplayOutput o = output;
@@ -60,9 +64,9 @@ internal sealed class MiniTray : ApplicationContext
             {
                 UpdateTooltip();
                 // One balloon per new error, not one every retry.
-                if (o.Status.StartsWith("Fehler", StringComparison.Ordinal) && o.Status != lastError)
+                if (o.IsError && o.Status != lastError)
                     icon.ShowBalloonTip(5000, Title, o.ToString(), ToolTipIcon.Warning);
-                lastError = o.Status.StartsWith("Fehler", StringComparison.Ordinal) ? o.Status : "";
+                lastError = o.IsError ? o.Status : "";
             }, null);
         }
 
@@ -72,7 +76,25 @@ internal sealed class MiniTray : ApplicationContext
         if (settings.Passphrase is not null && SharedPassphrase.Saved()) { settings.Passphrase = null; settings.Save(); }
         _ = TelemetryReader.RunAsync(settings.Target, settings.GameLog, live, stop.Token, () => null);
         _ = Task.Run(() => RenderLoop(shipsFolder, stop.Token));
+        // Started again (shortcut, Start menu): the second instance sets the event, this one opens its menu.
+        _ = Task.Run(() =>
+        {
+            try
+            {
+                while (!stop.IsCancellationRequested)
+                    if (showSignal.WaitOne(400) && !stop.IsCancellationRequested)
+                        ui.Post(_ => ShowMenu(), null);
+            }
+            catch (ObjectDisposedException) { } // program is closing
+        });
         UpdateTooltip();
+        // Only on the first start: where the program is and how to open it. Not at every Windows start.
+        if (!settings.TrayHintShown)
+        {
+            settings.TrayHintShown = true;
+            settings.Save();
+            ui.Post(_ => icon.ShowBalloonTip(8000, Title, Localizer.T("tray.running_hint"), ToolTipIcon.Info), null);
+        }
     }
 
     /// <summary>The ASCT Mini symbol (asct-mini.ico in the exe) in the tray size of this screen.</summary>
@@ -158,12 +180,8 @@ internal sealed class MiniTray : ApplicationContext
                     latest = screen;
                 }
                 string summary = state == "ship" && values.TryGetValue("ship", out object? ship) && ship is string s && s.Length > 0
-                    ? $"im Schiff ({s})"
-                    : state switch
-                    {
-                        "foot" => "zu Fuß", "menu" => "Menü / warte auf Spawn", "ship" => "im Schiff",
-                        "auth" => "Passphrase abgelehnt (SC 5.0)", "stale" => "keine neuen Daten (Spiel hängt?)", "nopass" => "Spiel hat noch keine Passphrase", _ => "offline"
-                    };
+                    ? $"ship:{s}"
+                    : state is "ship" or "foot" or "menu" or "auth" or "stale" or "nopass" ? state : "offline";
                 if (summary != gameState)
                 {
                     gameState = summary;
@@ -188,14 +206,23 @@ internal sealed class MiniTray : ApplicationContext
 
     private void UpdateTooltip()
     {
-        string text = $"{Title}\nSC: {gameState}\n" + string.Join("\n", outputs.Select(o => o.ToString()));
+        string text = $"{Title}\nSC: {StateText()}\n" + string.Join("\n", outputs.Select(o => o.ToString()));
         icon.Text = text.Length > 127 ? text[..127] : text;
+    }
+
+    /// <summary>Localized current game state for the tray menu and tooltip.</summary>
+    private string StateText()
+    {
+        int separator = gameState.IndexOf(':');
+        if (separator > 0 && gameState[..separator] == "ship")
+            return Localizer.F("tray.state.ship_named", gameState[(separator + 1)..]);
+        return Localizer.T("tray.state." + gameState);
     }
 
     private void BuildMenu()
     {
         menu.Items.Clear();
-        menu.Items.Add(new ToolStripMenuItem($"Star Citizen: {gameState}") { Enabled = false });
+        menu.Items.Add(new ToolStripMenuItem(Localizer.F("tray.star_citizen", StateText())) { Enabled = false });
         menu.Items.Add(new ToolStripSeparator());
 
         string[] ports = SerialPort.GetPortNames().Distinct(StringComparer.OrdinalIgnoreCase).Order().ToArray();
@@ -204,29 +231,51 @@ internal sealed class MiniTray : ApplicationContext
             menu.Items.Add(DisplayMenu(i, ports));
 
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Vorschau", null, (_, _) => ShowPreview());
-        menu.Items.Add("Telemetrie in Star Citizen einschalten…", null, (_, _) => EnableTelemetry());
-        menu.Items.Add(new ToolStripMenuItem("Passphrase (SC 5.0)…", null, (_, _) => EditPassphrase())
+        menu.Items.Add(Localizer.T("tray.preview"), null, (_, _) => ShowPreview());
+        menu.Items.Add(Localizer.T("tray.enable_telemetry"), null, (_, _) => EnableTelemetry());
+        menu.Items.Add(new ToolStripMenuItem(Localizer.T("tray.passphrase"), null, (_, _) => EditPassphrase())
             { Checked = SharedPassphrase.Candidates(null, settings.GameLog).Count > 0 });
-        menu.Items.Add("Schiffsbilder-Ordner öffnen", null, (_, _) => OpenFolder(ShipsFolder.Path_));
-        menu.Items.Add(new ToolStripMenuItem("Sterne nach 15 min offline", null, (_, _) =>
+        menu.Items.Add(Localizer.T("tray.open_ships"), null, (_, _) => OpenFolder(ShipsFolder.Path_));
+        menu.Items.Add(new ToolStripMenuItem(Localizer.T("tray.stars"), null, (_, _) =>
         {
             settings.Stars = !settings.Stars;
             settings.Save();
         }) { Checked = settings.Stars });
-        menu.Items.Add(new ToolStripMenuItem("Mit Windows starten", null, (_, _) => ToggleAutostart()) { Checked = AutostartOn });
+        menu.Items.Add(new ToolStripMenuItem(Localizer.T("tray.autostart"), null, (_, _) => ToggleAutostart()) { Checked = AutostartOn });
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Beenden", null, (_, _) => ExitThread());
+
+        var language = new ToolStripMenuItem(Localizer.T("tray.language"));
+        string preference = Localizer.NormalizePreference(settings.Language);
+        language.DropDownItems.Add(new ToolStripMenuItem(Localizer.T("language.auto"), null, (_, _) => ChangeLanguage("auto"))
+            { Checked = preference == "auto" });
+        foreach (string code in Localizer.AvailableLanguages)
+            language.DropDownItems.Add(new ToolStripMenuItem(Localizer.DisplayName(code), null, (_, _) => ChangeLanguage(code))
+                { Checked = preference.Equals(code, StringComparison.OrdinalIgnoreCase) });
+        menu.Items.Add(language);
+        menu.Items.Add(Localizer.T("tray.exit"), null, (_, _) => ExitThread());
+    }
+
+    /// <summary>Applies and saves the menu choice. Text and dashboard drawings use the new language immediately.</summary>
+    private void ChangeLanguage(string preference)
+    {
+        settings.Language = Localizer.NormalizePreference(preference);
+        settings.Save();
+        Localizer.SetLanguage(settings.Language);
+        UpdateTooltip();
+        if (preview is { IsDisposed: false })
+            preview.Text = Localizer.T("preview.title");
     }
 
     private ToolStripMenuItem DisplayMenu(int index, string[] ports)
     {
         DisplaySlot slot = settings.Displays[index];
         DisplayOutput output = outputs[index];
-        var root = new ToolStripMenuItem(slot.Port.Length == 0 ? $"Display {index + 1}: aus" : $"Display {index + 1}: {output.Status}");
+        var root = new ToolStripMenuItem(slot.Port.Length == 0
+            ? Localizer.F("display.menu.off", index + 1)
+            : Localizer.F("display.menu.on", index + 1, output.Status));
 
-        var portMenu = new ToolStripMenuItem("Anschluss");
-        portMenu.DropDownItems.Add(new ToolStripMenuItem("Aus", null, (_, _) => Change(index, s => s.Port = ""))
+        var portMenu = new ToolStripMenuItem(Localizer.T("display.port"));
+        portMenu.DropDownItems.Add(new ToolStripMenuItem(Localizer.T("display.port.off"), null, (_, _) => Change(index, s => s.Port = ""))
             { Checked = slot.Port.Length == 0 });
         foreach (string port in ports)
         {
@@ -234,7 +283,7 @@ internal sealed class MiniTray : ApplicationContext
             string label = PortIdentity.Detect(p) is { } kind ? $"{p} ({PortIdentity.Name(kind)})" : p;
             int usedBy = Array.FindIndex(settings.Displays.Take(2).ToArray(), d => d.Port.Equals(p, StringComparison.OrdinalIgnoreCase));
             if (usedBy >= 0 && usedBy != index)
-                label += $" – Display {usedBy + 1}";
+                label += " – " + Localizer.F("display.port.used_by", usedBy + 1);
             portMenu.DropDownItems.Add(new ToolStripMenuItem(label, null, (_, _) => Change(index, s => s.Port = p))
             {
                 Checked = slot.Port.Equals(p, StringComparison.OrdinalIgnoreCase),
@@ -249,7 +298,7 @@ internal sealed class MiniTray : ApplicationContext
         {
             string p = port;
             int usedBy = Array.FindIndex(settings.Displays.Take(2).ToArray(), d => d.Port.Equals(p, StringComparison.OrdinalIgnoreCase));
-            portMenu.DropDownItems.Add(new ToolStripMenuItem(text + (usedBy >= 0 && usedBy != index ? $" – Display {usedBy + 1}" : ""),
+            portMenu.DropDownItems.Add(new ToolStripMenuItem(text + (usedBy >= 0 && usedBy != index ? " – " + Localizer.F("display.port.used_by", usedBy + 1) : ""),
                 null, (_, _) => Change(index, s => s.Port = p))
             {
                 Checked = slot.Port.Equals(p, StringComparison.OrdinalIgnoreCase),
@@ -257,13 +306,13 @@ internal sealed class MiniTray : ApplicationContext
             });
         }
         if (WinUsbScaledSession.IsUsbPort(slot.Port) && !usb.Any(d => d.Port.Equals(slot.Port, StringComparison.OrdinalIgnoreCase)))
-            portMenu.DropDownItems.Add(new ToolStripMenuItem(WinUsbScaledSession.Label(slot.Port) + " (nicht gefunden)") { Checked = true, Enabled = false });
+            portMenu.DropDownItems.Add(new ToolStripMenuItem(Localizer.F("display.port.not_found", WinUsbScaledSession.Label(slot.Port))) { Checked = true, Enabled = false });
         if (ports.Length == 0 && usb.Count == 0)
-            portMenu.DropDownItems.Add(new ToolStripMenuItem("(kein Display gefunden)") { Enabled = false });
+            portMenu.DropDownItems.Add(new ToolStripMenuItem(Localizer.T("display.port.none_found")) { Enabled = false });
         root.DropDownItems.Add(portMenu);
 
-        var protocol = new ToolStripMenuItem("Protokoll");
-        foreach ((string value, string text) in new[] { ("auto", "Automatisch"), ("turzx", "Turzx"), ("xuanfang", "XuanFang (Rev. B)"), ("es55", "Ocypus Sigma ES55 5,5\" (Alpha)") })
+        var protocol = new ToolStripMenuItem(Localizer.T("display.menu.protocol"));
+        foreach ((string value, string text) in new[] { ("auto", Localizer.T("protocol.auto")), ("turzx", "Turzx"), ("xuanfang", "XuanFang (Rev. B)"), ("es55", Localizer.T("protocol.es55")) })
             protocol.DropDownItems.Add(new ToolStripMenuItem(text, null, (_, _) => Change(index, s => s.Protocol = value))
                 { Checked = slot.Protocol.Equals(value, StringComparison.OrdinalIgnoreCase) });
         root.DropDownItems.Add(protocol);
@@ -271,19 +320,19 @@ internal sealed class MiniTray : ApplicationContext
         if (slot.IsEs55)
         {
             // Untested display: what may have to be tried by hand.
-            var es55 = new ToolStripMenuItem("ES55 (Alpha)");
-            foreach ((string value, string text) in new[] { ("auto", "Bildformat automatisch"), ("on", "Bilder mit Längen-Header"), ("off", "Bilder ohne Längen-Header") })
+            var es55 = new ToolStripMenuItem(Localizer.T("es55.menu"));
+            foreach ((string value, string text) in new[] { ("auto", Localizer.T("es55.header.auto")), ("on", Localizer.T("es55.header.on")), ("off", Localizer.T("es55.header.off")) })
                 es55.DropDownItems.Add(new ToolStripMenuItem(text, null, (_, _) => Change(index, s => s.Es55Header = value))
                     { Checked = slot.Es55Header.Equals(value, StringComparison.OrdinalIgnoreCase) });
             es55.DropDownItems.Add(new ToolStripSeparator());
-            es55.DropDownItems.Add(new ToolStripMenuItem("Helligkeit im Bild abdunkeln", null, (_, _) => Change(index, s => s.Es55Dim = !s.Es55Dim))
+            es55.DropDownItems.Add(new ToolStripMenuItem(Localizer.T("es55.dim"), null, (_, _) => Change(index, s => s.Es55Dim = !s.Es55Dim))
                 { Checked = slot.Es55Dim });
             root.DropDownItems.Add(es55);
         }
 
-        var brightness = new ToolStripMenuItem("Helligkeit");
+        var brightness = new ToolStripMenuItem(Localizer.T("display.menu.brightness"));
         foreach (int level in new[] { 0, 10, 25, 50, 75, 100 })
-            brightness.DropDownItems.Add(new ToolStripMenuItem(level == 0 ? "dunkel (0 %)" : $"{level} %", null, (_, _) =>
+            brightness.DropDownItems.Add(new ToolStripMenuItem(level == 0 ? Localizer.T("display.brightness.dark") : $"{level} %", null, (_, _) =>
             {
                 slot.Brightness = level;
                 settings.Save();
@@ -296,29 +345,29 @@ internal sealed class MiniTray : ApplicationContext
         bool flex = slot.UsesFlex;
         if (slot.CanFlex)
         {
-            var look = new ToolStripMenuItem("Layout");
-            look.DropDownItems.Add(new ToolStripMenuItem("Flexibel wie ASCT Web (mehr Werte, volle Auflösung)", null, (_, _) => Change(index, s => s.Layout = "flex"))
+            var look = new ToolStripMenuItem(Localizer.T("display.menu.layout"));
+            look.DropDownItems.Add(new ToolStripMenuItem(Localizer.T("display.layout.flex"), null, (_, _) => Change(index, s => s.Layout = "flex"))
                 { Checked = flex });
-            look.DropDownItems.Add(new ToolStripMenuItem("3,5\"-Bild hochskaliert", null, (_, _) => Change(index, s => s.Layout = "scaled"))
+            look.DropDownItems.Add(new ToolStripMenuItem(Localizer.T("display.layout.scaled"), null, (_, _) => Change(index, s => s.Layout = "scaled"))
                 { Checked = !flex });
             root.DropDownItems.Add(look);
 
-            var view = new ToolStripMenuItem("Ansicht") { Enabled = flex };
-            foreach ((string value, string text) in new[] { ("both", "Beides (Schiff und Spieler)"), ("ship", "Schiff"), ("player", "Spieler"), ("all", "Alles (auch Standort, Quantum, Mission, FPS)") })
+            var view = new ToolStripMenuItem(Localizer.T("display.menu.view")) { Enabled = flex };
+            foreach ((string value, string text) in new[] { ("both", Localizer.T("part.both")), ("ship", Localizer.T("part.ship")), ("player", Localizer.T("part.player")), ("all", Localizer.T("part.all")) })
                 view.DropDownItems.Add(new ToolStripMenuItem(text, null, (_, _) => Change(index, s => s.View = value))
                     { Checked = slot.View.Equals(value, StringComparison.OrdinalIgnoreCase) });
             root.DropDownItems.Add(view);
         }
 
-        var layout = new ToolStripMenuItem("Ausrichtung");
-        layout.DropDownItems.Add(new ToolStripMenuItem(flex ? "Hochkant (Display steht)" : "Hochkant (Schiff oben, Pilot unten)", null, (_, _) => Change(index, s => s.Landscape = false))
+        var layout = new ToolStripMenuItem(Localizer.T("display.menu.orientation"));
+        layout.DropDownItems.Add(new ToolStripMenuItem(Localizer.T(flex ? "display.orientation.portrait_flex" : "display.orientation.portrait"), null, (_, _) => Change(index, s => s.Landscape = false))
             { Checked = !slot.Landscape });
-        layout.DropDownItems.Add(new ToolStripMenuItem(flex ? "Quer (Display liegt, z. B. 4,6\" als Leiste)" : "Quer 90° (Schiff links, Pilot rechts)", null, (_, _) => Change(index, s => s.Landscape = true))
+        layout.DropDownItems.Add(new ToolStripMenuItem(Localizer.T(flex ? "display.orientation.landscape_flex" : "display.orientation.landscape"), null, (_, _) => Change(index, s => s.Landscape = true))
             { Checked = slot.Landscape });
         root.DropDownItems.Add(layout);
-        root.DropDownItems.Add(new ToolStripMenuItem("Um 180° drehen", null, (_, _) => Change(index, s => s.Invert = !s.Invert))
+        root.DropDownItems.Add(new ToolStripMenuItem(Localizer.T("display.menu.invert"), null, (_, _) => Change(index, s => s.Invert = !s.Invert))
             { Checked = slot.Invert });
-        root.DropDownItems.Add("Neu senden", null, (_, _) => Change(index, _ => { }));
+        root.DropDownItems.Add(Localizer.T("display.menu.resend"), null, (_, _) => Change(index, _ => { }));
         return root;
     }
 
@@ -434,7 +483,7 @@ internal sealed class PreviewForm : Form
     internal PreviewForm(Func<Bitmap?> latest)
     {
         this.latest = latest;
-        Text = "TURZX ASCT Mini – Vorschau";
+        Text = Localizer.T("preview.title");
         ClientSize = new Size(Dashboard.Width, Dashboard.Height);
         FormBorderStyle = FormBorderStyle.FixedToolWindow;
         StartPosition = FormStartPosition.CenterScreen;

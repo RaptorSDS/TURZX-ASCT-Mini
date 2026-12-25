@@ -2,6 +2,7 @@ using System.IO;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO.Ports;
+using TURZX.StarCitizen.Localization;
 
 namespace TURZX.WinUsbDisplay.Studio.NativeTheme;
 
@@ -78,7 +79,7 @@ internal sealed class XuanFangSerialSession : INativeThemeDisplaySession
             }
             port.DiscardInBuffer();
             if (read == 0)
-                throw new IOException("XuanFang display did not answer HELLO. Is this the right COM port and protocol?");
+                throw new IOException(Localizer.T("error.xuanfang.hello"));
             return ParseHello(response.AsSpan(0, read));
         }
     }
