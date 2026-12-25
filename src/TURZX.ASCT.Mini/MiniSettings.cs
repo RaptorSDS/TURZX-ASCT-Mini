@@ -39,7 +39,7 @@ internal sealed class MiniSettings
         try
         {
             if (File.Exists(File_))
-                loaded = JsonSerializer.Deserialize<MiniSettings>(File.ReadAllText(File_));
+                loaded = FromJson(File.ReadAllText(File_));
         }
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException) { }
         bool fresh = loaded is null;
@@ -49,6 +49,24 @@ internal sealed class MiniSettings
         if (fresh)
             loaded.AssignDetectedPorts();
         return loaded;
+    }
+
+    /// <summary>
+    /// Reads saved settings. Settings from before the language choice (no "Language" field) were made with the
+    /// German-only versions: they keep German, so an update never changes the screen; another language only when
+    /// the user picks it in the menu. Only a fresh install starts with <see cref="TURZX.StarCitizen.Localization.LanguageDefault.Code"/>.
+    /// </summary>
+    internal static MiniSettings? FromJson(string json)
+    {
+        MiniSettings? settings = JsonSerializer.Deserialize<MiniSettings>(json);
+        if (settings is not null)
+        {
+            using JsonDocument doc = JsonDocument.Parse(json);
+            if (doc.RootElement.ValueKind == JsonValueKind.Object && !doc.RootElement.EnumerateObject()
+                    .Any(p => p.Name.Equals(nameof(Language), StringComparison.OrdinalIgnoreCase)))
+                settings.Language = "de";
+        }
+        return settings;
     }
 
     /// <summary>First start: Turzx port to display 1, XuanFang port to display 2, when Windows tells them apart.</summary>
