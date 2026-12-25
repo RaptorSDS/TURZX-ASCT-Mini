@@ -114,7 +114,8 @@ internal sealed class DisplaySlot
     /// <summary>Large USB displays and the ES55 (long side 960 px or more): "flex" = the ASCT Web layout drawn at the panel's own
     /// resolution with the extra values, "scaled" = the 3.5" screen scaled up.</summary>
     public string Layout { get; set; } = "flex";
-    /// <summary>Flexible layout only: "both", "ship", "player" or "all" (with place, quantum travel, mission, performance).</summary>
+    /// <summary>Flexible layout only: "both", "ship", "player" or, from 5", "all" (also place, quantum travel, mission,
+    /// performance). New and old settings start with "both", the screen from before; "all" only when the user picks it.</summary>
     public string View { get; set; } = "both";
 
     /// <summary>Smallest long side (px) that gets the flexible layout: 4.6" (960 x 320) and up.</summary>
@@ -132,6 +133,13 @@ internal sealed class DisplaySlot
     internal bool CanFlex =>
         PanelSize() is { } panel && Math.Max(panel.Width, panel.Height) >= FlexMinLongSide;
 
+    /// <summary>Smallest long side (px) that may show more information (view "all"): 5" and up (Turzx 5.2" 1280 x 720).</summary>
+    internal const int MoreInfoMinLongSide = 1280;
+
+    /// <summary>True for a display from 5" in the flexible layout (Turzx 5.2", the 5.5" ES55): the view menu also offers "all".</summary>
+    internal bool CanShowAll =>
+        UsesFlex && (IsEs55 || PanelSize() is { } panel && Math.Max(panel.Width, panel.Height) >= MoreInfoMinLongSide);
+
     internal bool UsesFlex => CanFlex && !Layout.Equals("scaled", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The picture size for the flexible layout (landscape or portrait as chosen), or null for the 3.5" screen.</summary>
@@ -147,7 +155,7 @@ internal sealed class DisplaySlot
     {
         "ship" => FlexDashboard.Part.Ship,
         "player" => FlexDashboard.Part.Player,
-        "all" => FlexDashboard.Part.All,
+        "all" when CanShowAll => FlexDashboard.Part.All,
         _ => FlexDashboard.Part.Both
     };
 

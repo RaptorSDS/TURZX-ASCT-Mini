@@ -5,7 +5,7 @@ using TURZX.StarCitizen.Localization;
 namespace TURZX.StarCitizen.Bridge;
 
 /// <summary>
-/// Everything on one tall screen, for a display standing next to the monitor (ES55 upright, 480 x 960):
+/// Everything on one screen, for displays from 5" (Turzx 5.2" 1280 x 720, upright or lying):
 /// ship, player, and below them place, quantum travel, mission and performance (SC 5.0 data).
 /// </summary>
 internal sealed partial class FlexDashboard
@@ -15,7 +15,8 @@ internal sealed partial class FlexDashboard
     {
         if (box.Width >= box.Height * 1.15f)
         {
-            float a = MathF.Round(box.Width * 0.45f), b = MathF.Round(box.Width * 0.7f);
+            // Lying (5.2" 1280 x 720): the details column a bit wider, so place and quantum captions fit.
+            float a = MathF.Round(box.Width * 0.42f), b = MathF.Round(box.Width * 0.65f);
             DrawShip(g, new RectangleF(0, 0, a, box.Height), ship, dimmed, blinkOn);
             DrawPlayer(g, new RectangleF(a + 1, 0, b - a - 1, box.Height), v);
             DrawDetails(g, new RectangleF(b + 1, 0, box.Width - b - 1, box.Height), v, ship, dimmed);

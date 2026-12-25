@@ -353,7 +353,10 @@ internal sealed class MiniTray : ApplicationContext
             root.DropDownItems.Add(look);
 
             var view = new ToolStripMenuItem(Localizer.T("display.menu.view")) { Enabled = flex };
-            foreach ((string value, string text) in new[] { ("both", Localizer.T("part.both")), ("ship", Localizer.T("part.ship")), ("player", Localizer.T("part.player")), ("all", Localizer.T("part.all")) })
+            var views = new List<(string, string)> { ("both", Localizer.T("part.both")), ("ship", Localizer.T("part.ship")), ("player", Localizer.T("part.player")) };
+            // From 5" (5.2" 1280 x 720): one more view with more information. Smaller displays keep the three.
+            if (slot.CanShowAll) views.Add(("all", Localizer.T("part.all")));
+            foreach ((string value, string text) in views)
                 view.DropDownItems.Add(new ToolStripMenuItem(text, null, (_, _) => Change(index, s => s.View = value))
                     { Checked = slot.View.Equals(value, StringComparison.OrdinalIgnoreCase) });
             root.DropDownItems.Add(view);

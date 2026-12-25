@@ -148,7 +148,7 @@ for doors, limiter, gravity compensation, transform, night vision, gimbal lock, 
 | Menu | Effect |
 | --- | --- |
 | **→ Layout** | `Flexibel wie ASCT Web` (flexible like ASCT Web, default) or `3,5"-Bild hochskaliert` (3.5" picture scaled up, aspect ratio kept, rest black) |
-| **→ Ansicht** (view) | flexible layout only: `Beides` (both), `Schiff` (ship) or `Spieler` (player) |
+| **→ View** | flexible layout only: `Both`, `Ship` or `Player`; from 5" (5.2" 1280 × 720) also `Everything` with location, quantum target, mission and FPS. It always starts with `Both` as before |
 | **→ Ausrichtung** (orientation) | `Quer` (landscape) e.g. for the 4.6" bar (960 × 320), `Hochkant` (portrait) for an upright display |
 
 The picture is sent as JPEG whenever something changes. This needs the WinUSB driver of the Turzx software. This
