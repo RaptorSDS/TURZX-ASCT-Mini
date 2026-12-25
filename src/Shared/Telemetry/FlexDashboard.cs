@@ -17,7 +17,7 @@ namespace TURZX.StarCitizen.Bridge;
 internal sealed partial class FlexDashboard : IDisposable
 {
     /// <summary>Both, Ship, Player: the ASCT Mini set. Nav, Flight, Perf, Mission: single pages for SC 5.0 data
-    /// (FlexPages.cs). All: everything on one display from 5" (FlexExtended.cs), not offered in ASCT Web.</summary>
+    /// (FlexPages.cs). All: everything on one tall display (FlexExtended.cs), not offered in ASCT Web.</summary>
     public enum Part { Both, Ship, Player, Nav, Flight, Perf, Mission, All }
 
     /// <summary>"both", "ship", "player", "nav", "flight", "perf", "mission" (also German names) to a part.</summary>

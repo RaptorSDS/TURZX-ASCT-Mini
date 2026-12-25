@@ -134,7 +134,9 @@ internal sealed class WinUsbScaledSession : INativeThemeDisplaySession
     public void SendRegion(Bitmap bitmap, Rectangle region) => SendFrame(bitmap);
 
     /// <summary>Turns the frame to the panel's orientation, scales it up to fit and encodes it as JPEG.</summary>
-    internal static byte[] Compose(Bitmap frame, int width, int height, bool invert)
+    /// <remarks>light below 1 darkens the picture, for displays without a working backlight command.</remarks>
+    internal static byte[] Compose(Bitmap frame, int width, int height, bool invert,
+        int maxBytes = DisplaySession.MaxEncodedFrameBytes, double light = 1)
     {
         using var source = new Bitmap(frame);
         if (width >= height != frame.Width >= frame.Height)
@@ -156,6 +158,11 @@ internal sealed class WinUsbScaledSession : INativeThemeDisplaySession
             attributes.SetWrapMode(WrapMode.TileFlipXY);   // no grey seam at the edges when scaling up
             g.DrawImage(source, new Rectangle((width - w) / 2, (height - h) / 2, w, h),
                 0, 0, source.Width, source.Height, GraphicsUnit.Pixel, attributes);
+            if (light < 1)
+            {
+                using var shade = new SolidBrush(Color.FromArgb((int)Math.Round(255 * (1 - Math.Max(0, light))), Color.Black));
+                g.FillRectangle(shade, 0, 0, width, height);
+            }
         }
 
         ImageCodecInfo codec = ImageCodecInfo.GetImageEncoders().First(c => c.FormatID == ImageFormat.Jpeg.Guid);
@@ -165,7 +172,7 @@ internal sealed class WinUsbScaledSession : INativeThemeDisplaySession
             parameters.Param[0] = new EncoderParameter(System.Drawing.Imaging.Encoder.Quality, quality);
             using var stream = new MemoryStream();
             canvas.Save(stream, codec, parameters);
-            if (stream.Length <= DisplaySession.MaxEncodedFrameBytes || quality <= 30)
+            if (stream.Length <= maxBytes || quality <= 30)
                 return stream.ToArray();
         }
     }

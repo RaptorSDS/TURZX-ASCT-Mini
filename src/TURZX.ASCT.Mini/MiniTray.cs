@@ -312,10 +312,23 @@ internal sealed class MiniTray : ApplicationContext
         root.DropDownItems.Add(portMenu);
 
         var protocol = new ToolStripMenuItem(Localizer.T("display.menu.protocol"));
-        foreach ((string value, string text) in new[] { ("auto", Localizer.T("protocol.auto")), ("turzx", "Turzx"), ("xuanfang", "XuanFang (Rev. B)") })
+        foreach ((string value, string text) in new[] { ("auto", Localizer.T("protocol.auto")), ("turzx", "Turzx"), ("xuanfang", "XuanFang (Rev. B)"), ("es55", Localizer.T("protocol.es55")) })
             protocol.DropDownItems.Add(new ToolStripMenuItem(text, null, (_, _) => Change(index, s => s.Protocol = value))
                 { Checked = slot.Protocol.Equals(value, StringComparison.OrdinalIgnoreCase) });
         root.DropDownItems.Add(protocol);
+
+        if (slot.IsEs55)
+        {
+            // Untested display: what may have to be tried by hand.
+            var es55 = new ToolStripMenuItem(Localizer.T("es55.menu"));
+            foreach ((string value, string text) in new[] { ("auto", Localizer.T("es55.header.auto")), ("on", Localizer.T("es55.header.on")), ("off", Localizer.T("es55.header.off")) })
+                es55.DropDownItems.Add(new ToolStripMenuItem(text, null, (_, _) => Change(index, s => s.Es55Header = value))
+                    { Checked = slot.Es55Header.Equals(value, StringComparison.OrdinalIgnoreCase) });
+            es55.DropDownItems.Add(new ToolStripSeparator());
+            es55.DropDownItems.Add(new ToolStripMenuItem(Localizer.T("es55.dim"), null, (_, _) => Change(index, s => s.Es55Dim = !s.Es55Dim))
+                { Checked = slot.Es55Dim });
+            root.DropDownItems.Add(es55);
+        }
 
         var brightness = new ToolStripMenuItem(Localizer.T("display.menu.brightness"));
         foreach (int level in new[] { 0, 10, 25, 50, 75, 100 })
@@ -328,7 +341,7 @@ internal sealed class MiniTray : ApplicationContext
             { Checked = slot.Brightness == level });
         root.DropDownItems.Add(brightness);
 
-        // Large USB displays (4.6" and up): the flexible ASCT Web layout with the extra values, or the 3.5" screen scaled up.
+        // Large displays (Turzx USB 4.6" and up, ES55): the flexible ASCT Web layout with the extra values, or the 3.5" screen scaled up.
         bool flex = slot.UsesFlex;
         if (slot.CanFlex)
         {
@@ -364,7 +377,16 @@ internal sealed class MiniTray : ApplicationContext
     private void Change(int index, Action<DisplaySlot> edit)
     {
         DisplaySlot slot = settings.Displays[index];
+        bool before = slot.IsEs55;
         edit(slot);
+        // An ES55 chosen for the first time stands upright and shows everything there is.
+        if (slot.IsEs55 && !before)
+        {
+            slot.Landscape = false;
+            slot.View = "all";
+        }
+        else if (before && !slot.IsEs55 && slot.Port.Length > 0 && slot.View == "all")
+            slot.View = "both";
         settings.Save();
         outputs[index].Apply(slot);
         UpdateTooltip();

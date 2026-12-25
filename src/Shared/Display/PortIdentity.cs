@@ -6,13 +6,19 @@ namespace TURZX.NativeTheme.Runner;
 
 /// <summary>
 /// Finds which display sits behind a COM port, from the USB serial number Windows stores in the registry.
-/// Turzx reports "USB35INCHIPS…", XuanFang (rev. B) "2017-2-25" (per turing-smart-screen-python).
+/// Turzx reports "USB35INCHIPS…", XuanFang (rev. B) "2017-2-25" (per turing-smart-screen-python);
+/// the ES55 family (HONGTAI / TXW818) is told by its USB vendor ID 33C3.
 /// Used so a runner never sends the wrong protocol to a display.
 /// </summary>
 internal static class PortIdentity
 {
     /// <summary>The protocol the device on this port speaks, or null when it cannot be told.</summary>
-    internal static NativeThemeProtocol? Detect(string port) => FromSerial(SerialOf(port));
+    internal static NativeThemeProtocol? Detect(string port) =>
+        DeviceOf(port) is { } found ? FromDevice(found.Device, found.Serial) : null;
+
+    /// <summary>device: registry key name such as "VID_33C3&amp;PID_7792"; serial: its instance name.</summary>
+    internal static NativeThemeProtocol? FromDevice(string device, string? serial) =>
+        device.StartsWith("VID_33C3", StringComparison.OrdinalIgnoreCase) ? NativeThemeProtocol.Es55 : FromSerial(serial);
 
     internal static NativeThemeProtocol? FromSerial(string? serial)
     {
@@ -32,10 +38,15 @@ internal static class PortIdentity
             : null;
 
     internal static string Name(NativeThemeProtocol protocol) =>
-        protocol == NativeThemeProtocol.XuanFang ? "XuanFang" : "Turzx";
+        protocol switch
+        {
+            NativeThemeProtocol.XuanFang => "XuanFang",
+            NativeThemeProtocol.Es55 => "ES55",
+            _ => "Turzx"
+        };
 
-    /// <summary>USB serial (instance key name) of the device whose PortName is the given port.</summary>
-    private static string? SerialOf(string port)
+    /// <summary>USB device and serial (registry key names) of the device whose PortName is the given port.</summary>
+    private static (string Device, string Serial)? DeviceOf(string port)
     {
         try
         {
@@ -52,7 +63,7 @@ internal static class PortIdentity
                     using RegistryKey? parameters = deviceKey.OpenSubKey(instance + @"\Device Parameters");
                     if (parameters?.GetValue("PortName") is string name
                         && name.Equals(port, StringComparison.OrdinalIgnoreCase))
-                        return instance;
+                        return (device, instance);
                 }
             }
         }

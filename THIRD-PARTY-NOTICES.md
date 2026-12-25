@@ -34,6 +34,29 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Display protocol references (no code included)
+
+The following projects were read as references for how the displays talk over USB. The code here is written for this
+project; **no source code, pictures or other files of these projects are included**, only facts about the interface
+(command numbers, checksum, timing, size limits). They are named here as thanks and as a source. Their licenses apply
+to those projects themselves.
+
+Ocypus Sigma ES55 and related displays, for `src/Shared/Display/Es55SerialSession.cs`:
+
+| Project | License | Author |
+| --- | --- | --- |
+| [bobtale/ocypus-screen](https://github.com/bobtale/ocypus-screen) | MIT | © 2026 BobTale |
+| [sebaestabien/unraid-ocypus-es55-display](https://github.com/sebaestabien/unraid-ocypus-es55-display) | MIT | © 2026 Unraid Ocypus ES55 Contributors |
+| [dinoyoshi/serial-lcd-panel-client](https://github.com/dinoyoshi/serial-lcd-panel-client) | MIT | © 2026 dinoyoshi |
+| [bekirakcagoz/Ocypus-muzik-ekrani](https://github.com/bekirakcagoz/Ocypus-muzik-ekrani) | MIT | © 2026 Müzik Ekranı contributors |
+| [Z3r02faq/SigmaWallpaperBridge](https://github.com/Z3r02faq/SigmaWallpaperBridge) | MIT | © 2026 Z3r02faq |
+| [knec14-sketch/EOne-Screen](https://github.com/knec14-sketch/EOne-Screen) | CC BY-NC-SA 4.0 | © 2026 EOne |
+| [syntensa/libre-panel](https://github.com/syntensa/libre-panel) | GPL-3.0-or-later | syntensa |
+| [kechie/hongtai-panel](https://github.com/kechie/hongtai-panel) | no license stated | kechie |
+
+XuanFang / Turing rev. B, for `src/Shared/Display/XuanFangSerialSession.cs`:
+[mathoudebine/turing-smart-screen-python](https://github.com/mathoudebine/turing-smart-screen-python) (GPL-3.0).
+
 ## Star Citizen telemetry API description
 
 File: `src/Shared/Telemetry/Protos/sc_telemetry_v1.proto`
@@ -72,5 +95,5 @@ The full license texts are available at the source links above.
 ## Trademarks
 
 Star Citizen®, Roberts Space Industries® and Cloud Imperium® are trademarks of Cloud Imperium Rights LLC.
-TURZX and XuanFang are names of their respective owners. This is an unofficial fan project, not affiliated
+TURZX, XuanFang and Ocypus are names of their respective owners. This is an unofficial fan project, not affiliated
 with or endorsed by any of them.
