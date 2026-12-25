@@ -132,7 +132,7 @@ Türen, Begrenzer, Schwerkraft-Ausgleich, Umbau, Nachtsicht, Gimbal Lock, Stagge
 | Menü | Wirkung |
 | --- | --- |
 | **→ Layout** | `Flexibel wie ASCT Web` (Standard) oder `3,5"-Bild hochskaliert` (Seitenverhältnis bleibt, Rest schwarz) |
-| **→ Ansicht** | nur beim flexiblen Layout: `Beides`, `Schiff` oder `Spieler` |
+| **→ Ansicht** | nur beim flexiblen Layout: `Beides`, `Schiff` oder `Spieler`; ab 5" (5,2" 1280 × 720) zusätzlich `Alles` mit Standort, Quantum-Ziel, Mission und FPS. Start ist immer `Beides` wie bisher |
 | **→ Ausrichtung** | `Quer` z. B. für die 4,6"-Leiste (960 × 320), `Hochkant` für ein stehendes Display |
 
 Das Bild geht als JPEG raus, sobald sich etwas ändert. Voraussetzung ist der WinUSB-Treiber der

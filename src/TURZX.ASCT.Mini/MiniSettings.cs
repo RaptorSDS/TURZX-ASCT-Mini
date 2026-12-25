@@ -106,7 +106,8 @@ internal sealed class DisplaySlot
     /// <summary>Large USB displays (long side 960 px or more): "flex" = the ASCT Web layout drawn at the panel's own
     /// resolution with the extra values, "scaled" = the 3.5" screen scaled up.</summary>
     public string Layout { get; set; } = "flex";
-    /// <summary>Flexible layout only: "both", "ship" or "player".</summary>
+    /// <summary>Flexible layout only: "both", "ship", "player" or, from 5", "all" (also place, quantum travel, mission,
+    /// performance). New and old settings start with "both", the screen from before; "all" only when the user picks it.</summary>
     public string View { get; set; } = "both";
 
     /// <summary>Smallest long side (px) that gets the flexible layout: 4.6" (960 x 320) and up.</summary>
@@ -115,6 +116,13 @@ internal sealed class DisplaySlot
     /// <summary>True when this port is a large USB display that can show the flexible layout.</summary>
     internal bool CanFlex =>
         WinUsbScaledSession.PanelSize(Port) is { } panel && Math.Max(panel.Width, panel.Height) >= FlexMinLongSide;
+
+    /// <summary>Smallest long side (px) that may show more information (view "all"): 5" and up (Turzx 5.2" 1280 x 720).</summary>
+    internal const int MoreInfoMinLongSide = 1280;
+
+    /// <summary>True for a display from 5" in the flexible layout: the view menu also offers "all".</summary>
+    internal bool CanShowAll =>
+        UsesFlex && WinUsbScaledSession.PanelSize(Port) is { } panel && Math.Max(panel.Width, panel.Height) >= MoreInfoMinLongSide;
 
     internal bool UsesFlex => CanFlex && !Layout.Equals("scaled", StringComparison.OrdinalIgnoreCase);
 
@@ -131,6 +139,7 @@ internal sealed class DisplaySlot
     {
         "ship" => FlexDashboard.Part.Ship,
         "player" => FlexDashboard.Part.Player,
+        "all" when CanShowAll => FlexDashboard.Part.All,
         _ => FlexDashboard.Part.Both
     };
 
