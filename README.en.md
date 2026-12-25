@@ -115,7 +115,9 @@ Choose **Language / Sprache** in the tray menu: **Auto**, **English**, **Deutsch
 `other.ini`. The choice is stored as `Language` in `%APPDATA%\TURZX.SC.Mini\settings.json` and applies
 immediately without a restart. `Auto` follows the Windows display language (German, otherwise English).
 
-- Branch **`main`** (the releases) starts in **English**, branch **`deutsch`** starts in **German**.
+- Branch **`main`** (the releases) starts in **English**, branch **`deutsch`** starts in **German**. This is for
+  fresh installs: **settings from an older version stay German after the update**, so the screen looks exactly as
+  before; another language only when you pick it in the menu.
 - **Other languages** you add yourself: translate `locales\other.ini` next to the EXE, set `locale.name` to the
   name of your language, restart. Only English and German are maintained; other languages cannot be checked by
   the author and are therefore not merged.

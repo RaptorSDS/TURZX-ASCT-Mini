@@ -6,6 +6,8 @@ an own translation with the template [`locales/other.ini`](../locales/other.ini)
 
 The build on branch `main` starts in English, the build on branch `deutsch` starts in German
 (`src/Shared/Localization/LanguageDefault.cs`); both contain the same files and can switch in the tray menu.
+This default is only for fresh installs: a `settings.json` from before the language choice (no `Language` field)
+was made by the German-only versions and keeps German (`MiniSettings.FromJson`), so an update never changes the screen.
 The localization layer is a small, dependency-free `key=value` reader modeled on Star Citizen's own
 `Data\Localization\<lang>\global.ini` files, so translations stay easy to edit without rebuilding or using a
 spreadsheet.

@@ -31,7 +31,9 @@ Die Oberfläche gibt es auf **Englisch und Deutsch**. Im Tray-Menü unter **Spra
 `Language` in `%APPDATA%\TURZX.SC.Mini\settings.json` gespeichert und wirkt sofort ohne Neustart.
 
 - Branch **`main`** (die Releases) startet auf **Englisch**, Branch **`deutsch`** startet auf **Deutsch**;
-  sonst sind beide gleich und können jederzeit umschalten.
+  sonst sind beide gleich und können jederzeit umschalten. Das gilt für Neuinstallationen: **wer schon
+  Einstellungen einer älteren Version hat, bleibt nach dem Update auf Deutsch** und sieht dasselbe Bild wie vorher;
+  eine andere Sprache nur, wenn man im Menü umschaltet.
 - **Weitere Sprachen** fügst du selbst hinzu: `locales\other.ini` neben der EXE übersetzen, `locale.name` auf
   den Namen der Sprache setzen, neu starten. Gepflegt werden nur Englisch und Deutsch, andere Sprachen kann ich
   nicht kontrollieren und nehme sie deshalb nicht auf.
