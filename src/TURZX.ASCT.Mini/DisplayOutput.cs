@@ -115,6 +115,7 @@ internal sealed class DisplayOutput : IDisposable
             {
                 if (stopping) return;
                 current = slot.Copy();
+                flexSize = slot.FlexSize();   // an ES55 is only known once Windows has seen it
                 restart = brightnessChanged = false;
             }
             if (current.Port.Length == 0)
@@ -157,8 +158,10 @@ internal sealed class DisplayOutput : IDisposable
                     if (stopping || restart) return;
             }
             SetStatus("display.status.connecting", false, label);
-            using INativeThemeDisplaySession session = NativeThemeDisplaySession.Open(protocol, settings.Port);
+            using INativeThemeDisplaySession session = NativeThemeDisplaySession.Open(protocol, settings.Port, settings.Es55);
             session.Start(shown.Width > shown.Height, settings.Invert, shown.Width, shown.Height, settings.BrightnessByte);
+            if (session.Details is { } details)
+                label += $" Alpha: {details}";
             SetStatus("display.status.sending", false, label);
             session.SendFrame(shown);
             SetStatus("display.status.running", false, label);
@@ -166,6 +169,7 @@ internal sealed class DisplayOutput : IDisposable
             while (true)
             {
                 signal.WaitOne(1000);
+                session.CheckAlive();
                 bool newBrightness;
                 int brightness;
                 lock (gate)
@@ -190,7 +194,7 @@ internal sealed class DisplayOutput : IDisposable
                 if (session.SendsWholeFrames)
                 {
                     if (changed.Count > 0)
-                        session.SendFrame(next);   // USB display: whole frame, scaled up
+                        session.SendFrame(next);   // USB display or ES55: whole frame, fitted to the panel
                 }
                 else
                     foreach (Rectangle region in changed)

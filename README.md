@@ -63,6 +63,20 @@ Rückfallebene). Fehlende Schlüssel oder Dateien fallen auf Englisch zurück. F
 - Neue Hinweise auf dem Display: „Passphrase falsch“, „keine Passphrase im Spiel“, „keine neuen Daten“ (Spiel hängt).
 - Ausführlich (Spieloptionen, user.cfg, Datenschutz): [docs/asct-5.0-einrichtung.md](docs/asct-5.0-einrichtung.md)
 
+## Alpha: Ocypus Sigma ES55 (5,5")
+
+> 🧪 **Nur in diesem Branch (`alpha/es55`), nicht in `main` und nicht in den Releases.** Noch nicht an echter Hardware
+> getestet, bisher nur gegen ein simuliertes Display. Benutzung auf eigenes Risiko.
+
+- Unterstützt das **Ocypus Sigma ES55** (5,5", 960 × 480, USB-ID `33C3:7789`), standardmäßig **hochkant** (480 × 960),
+  z. B. neben dem Bildschirm; quer geht auch.
+- Neue Ansicht **Alles**: Schiff, Spieler und darunter Standort, Quantum-Ziel mit Distanz und Restzeit, Mission,
+  FPS, Server-FPS und Ping (die unteren Werte ab Star Citizen 5.0).
+- Vorher **Ocypus Display** beenden, dann im Tray-Menü **Display 1 → Anschluss → `COMx (ES55)`** wählen.
+- Ausprobieren: diesen Branch [selbst bauen](#selbst-bauen). Rückmeldungen gern als [GitHub-Issue](../../issues), am besten mit
+  der Statuszeile aus dem Menü (Modell und Firmware).
+- Einrichtung, Fehlersuche und Protokoll: [docs/es55-display.md](docs/es55-display.md)
+
 ## Download
 
 Fertige Programme gibt es unter **[Releases](../../releases/latest)**:
@@ -95,7 +109,7 @@ Danach Star Citizen neu starten.
 | Menü | Wirkung |
 | --- | --- |
 | **Display 1 / Display 2 → Anschluss** | COM-Port wählen oder `Aus`. Erkannte Displays stehen dabei (`COM3 (Turzx)`, `COM7 (XuanFang)`), darunter große Turzx-USB-Displays (`USB 5.2 inch (1280x720)`). Ein Anschluss gehört immer nur einem Display. |
-| **→ Protokoll** | `Automatisch` (aus der USB-Seriennummer, sonst Turzx), `Turzx` oder `XuanFang (Rev. B)` |
+| **→ Protokoll** | `Automatisch` (aus der USB-Seriennummer, sonst Turzx), `Turzx`, `XuanFang (Rev. B)` oder `Ocypus Sigma ES55` (Alpha, noch nicht an echter Hardware getestet, siehe [docs/es55-display.md](docs/es55-display.md)) |
 | **→ Helligkeit** | 0 (dunkel) bis 100 %, wirkt sofort |
 | **→ Ausrichtung** | `Hochkant` 320 × 480 (Schiff oben, Pilot unten) oder `Quer 90°` 480 × 320 (Schiff links, Pilot rechts) |
 | **→ Um 180° drehen**, **Neu senden** | Anschluss neu öffnen und ganzes Bild senden |
@@ -193,6 +207,15 @@ Jeder Push und Pull Request wird außerdem probeweise gebaut (Artefakte unter **
   Cloud Imperium Games.
 - **Star Citizen Wiki API** ([api.star-citizen.wiki](https://api.star-citizen.wiki), [StarCitizenWiki](https://github.com/StarCitizenWiki)):
   Liste aller Schiffe und Fahrzeuge für `ships/ship-kinds.json`.
+- **Ocypus Sigma ES55 (Alpha)**: Protokollangaben aus [ocypus-screen](https://github.com/bobtale/ocypus-screen) (MIT),
+  [unraid-ocypus-es55-display](https://github.com/sebaestabien/unraid-ocypus-es55-display) (MIT),
+  [serial-lcd-panel-client](https://github.com/dinoyoshi/serial-lcd-panel-client) (MIT),
+  [Ocypus-muzik-ekrani](https://github.com/bekirakcagoz/Ocypus-muzik-ekrani) (MIT),
+  [SigmaWallpaperBridge](https://github.com/Z3r02faq/SigmaWallpaperBridge) (MIT), [EOne-Screen](https://github.com/knec14-sketch/EOne-Screen) (CC
+  BY-NC-SA 4.0), [libre-panel](https://github.com/syntensa/libre-panel) (GPL-3.0-or-later), [hongtai-panel](https://github.com/kechie/hongtai-panel)
+  (keine Lizenz angegeben). Nur als Nachschlagequelle benutzt, kein Code übernommen.
+- **turing-smart-screen-python** ([github.com/mathoudebine/turing-smart-screen-python](https://github.com/mathoudebine/turing-smart-screen-python),
+  GPL-3.0): Beschreibung des XuanFang-Protokolls, kein Code übernommen.
 - NuGet-Pakete: Grpc.Net.Client und Grpc.Tools (Apache 2.0), Google.Protobuf (BSD-3-Clause),
   System.IO.Ports (MIT).
 

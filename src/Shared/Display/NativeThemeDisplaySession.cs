@@ -8,7 +8,9 @@ internal enum NativeThemeProtocol
     /// <summary>Turzx / Turing 3.5" (serial USB35INCHIPS…), the original protocol of this project.</summary>
     Turzx,
     /// <summary>XuanFang 3.5" (hardware revision B / flagship). Beta: not yet tested on real hardware.</summary>
-    XuanFang
+    XuanFang,
+    /// <summary>Ocypus Sigma ES55 5.5" and other HONGTAI / TXW818 displays (USB 33C3). Alpha: not yet tested on real hardware.</summary>
+    Es55
 }
 
 /// <summary>A serial session that can show rendered theme frames on a 3.5-inch display.</summary>
@@ -28,25 +30,44 @@ internal interface INativeThemeDisplaySession : IDisposable
 
     /// <summary>True when the display takes only whole frames (USB displays): send the full frame instead of the changed tiles.</summary>
     bool SendsWholeFrames => false;
+
+    /// <summary>What the display said about itself (model, firmware), for the status line; null when it says nothing.</summary>
+    string? Details => null;
+
+    /// <summary>Throws when a display that is fed in the background has failed. Call it regularly, also without new frames.</summary>
+    void CheckAlive() { }
 }
 
 /// <summary>Opens the session that matches a protocol.</summary>
 internal static class NativeThemeDisplaySession
 {
-    /// <summary>Parses "turzx" or "xuanfang" (case-insensitive); anything else falls back to Turzx.</summary>
+    /// <summary>Parses "turzx", "xuanfang" or "es55" (case-insensitive); anything else falls back to Turzx.</summary>
     internal static NativeThemeProtocol ParseProtocol(string? value) =>
-        string.Equals(value?.Trim(), "xuanfang", StringComparison.OrdinalIgnoreCase)
-            ? NativeThemeProtocol.XuanFang
-            : NativeThemeProtocol.Turzx;
+        value?.Trim().ToLowerInvariant() switch
+        {
+            "xuanfang" => NativeThemeProtocol.XuanFang,
+            "es55" => NativeThemeProtocol.Es55,
+            _ => NativeThemeProtocol.Turzx
+        };
+
+    /// <summary>
+    /// Native size of a display larger than 3.5" (Turzx USB or ES55), which also takes pictures of its own size;
+    /// null for the 3.5" displays.
+    /// </summary>
+    internal static Size? LargePanelSize(NativeThemeProtocol protocol, string? port) =>
+        WinUsbScaledSession.IsUsbPort(port) ? WinUsbScaledSession.PanelSize(port)
+        : protocol == NativeThemeProtocol.Es55 ? Es55SerialSession.DefaultPanelSize
+        : null;
 
     /// <summary>
     /// Opens the COM port with the session class of the given protocol; a "usb:…" port is a larger Turzx USB display
     /// (4.6", 5.2", …), which gets the frame scaled up whatever the protocol says.
     /// </summary>
-    internal static INativeThemeDisplaySession Open(NativeThemeProtocol protocol, string portName) =>
+    internal static INativeThemeDisplaySession Open(NativeThemeProtocol protocol, string portName, Es55Options? es55 = null) =>
         WinUsbScaledSession.IsUsbPort(portName) ? new WinUsbScaledSession(portName) : protocol switch
         {
             NativeThemeProtocol.XuanFang => new XuanFangSerialSession(portName),
+            NativeThemeProtocol.Es55 => new Es55SerialSession(portName, es55),
             _ => new NativeThemeSerialSession(portName)
         };
 }

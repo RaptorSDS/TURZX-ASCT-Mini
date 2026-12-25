@@ -22,7 +22,7 @@ spreadsheet.
 | [`locales/README.md`](../locales/README.md) | Short translator guide |
 | [`src/Shared/Localization/Localizer.cs`](../src/Shared/Localization/Localizer.cs) | Parser, catalog loader, fallback and language selection |
 
-Each of the three files currently contains the same **240 keys**. The project embeds the catalog files as resources
+Each of the three files currently contains the same **254 keys** (ES55 alpha branch: 18 more for the ES55 menu, errors and the view "all"). The project embeds the catalog files as resources
 **and** copies them to `locales\` next to the executable for both `dotnet build` and `dotnet publish`
 (including the standalone single-file publish, where the files stay outside the EXE).
 
