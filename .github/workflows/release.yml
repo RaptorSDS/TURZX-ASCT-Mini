@@ -2,7 +2,7 @@ name: Build and release
 
 on:
   push:
-    branches: [main, deutsch]
+    branches: [main, deutsch, multipage]
   pull_request:
   release:
     types: [published]
@@ -33,6 +33,8 @@ jobs:
           else { $v = '0.0.0'; $name = "dev-$('${{ github.sha }}'.Substring(0,7))" }
           # Branch deutsch = the same program with German as the start language.
           if ('${{ github.ref_name }}' -eq 'deutsch') { $name = "$name-de" }
+          # Branch multipage = every display can switch between all views (3.5" too).
+          if ('${{ github.ref_name }}' -eq 'multipage') { $name = "$name-multipage" }
           "number=$v" >> $env:GITHUB_OUTPUT
           "name=$name" >> $env:GITHUB_OUTPUT
 

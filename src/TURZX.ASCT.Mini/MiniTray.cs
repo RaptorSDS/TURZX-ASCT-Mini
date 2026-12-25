@@ -144,7 +144,7 @@ internal sealed class MiniTray : ApplicationContext
                         var key = (size, outputs[i].Part);
                         if (!flex.TryGetValue(key, out bmp!))
                         {
-                            bmp = flexDashboard.Render(values, key.Item2, size.Width, size.Height, lightsOn);
+                            bmp = flexDashboard.Render(values, key.Item2, size.Width, size.Height, lightsOn, DisplaySlot.Compact(size));
                             if (stars) starField.Draw(bmp, now, Math.Min(size.Width, size.Height) / 320f);
                             flex[key] = bmp;
                             drawn.Add(bmp);
@@ -338,16 +338,20 @@ internal sealed class MiniTray : ApplicationContext
             look.DropDownItems.Add(new ToolStripMenuItem(Localizer.T("display.layout.scaled"), null, (_, _) => Change(index, s => s.Layout = "scaled"))
                 { Checked = !flex });
             root.DropDownItems.Add(look);
-
-            var view = new ToolStripMenuItem(Localizer.T("display.menu.view")) { Enabled = flex };
-            var views = new List<(string, string)> { ("both", Localizer.T("part.both")), ("ship", Localizer.T("part.ship")), ("player", Localizer.T("part.player")) };
-            // From 5" (5.2" 1280 x 720): one more view with more information. Smaller displays keep the three.
-            if (slot.CanShowAll) views.Add(("all", Localizer.T("part.all")));
-            foreach ((string value, string text) in views)
-                view.DropDownItems.Add(new ToolStripMenuItem(text, null, (_, _) => Change(index, s => s.View = value))
-                    { Checked = slot.View.Equals(value, StringComparison.OrdinalIgnoreCase) });
-            root.DropDownItems.Add(view);
         }
+
+        // Branch multipage: every display can switch between the views (3.5" too: pages drawn at 320 x 480).
+        // "Everything" only from 5": on 3.5" its text would be too small to read.
+        var view = new ToolStripMenuItem(Localizer.T("display.menu.view"));
+        foreach ((string value, string text) in new[]
+        {
+            ("both", Localizer.T(flex ? "part.both" : "part.both_35")), ("ship", Localizer.T("part.ship")), ("player", Localizer.T("part.player")),
+            ("nav", Localizer.T("part.nav")), ("flight", Localizer.T("part.flight")), ("perf", Localizer.T("part.perf")),
+            ("mission", Localizer.T("part.mission")),
+        }.Concat(slot.CanShowAll ? [("all", Localizer.T("part.all"))] : Array.Empty<(string, string)>()))
+            view.DropDownItems.Add(new ToolStripMenuItem(text, null, (_, _) => Change(index, s => s.View = value))
+                { Checked = slot.View.Equals(value, StringComparison.OrdinalIgnoreCase) });
+        root.DropDownItems.Add(view);
 
         var layout = new ToolStripMenuItem(Localizer.T("display.menu.orientation"));
         layout.DropDownItems.Add(new ToolStripMenuItem(Localizer.T(flex ? "display.orientation.portrait_flex" : "display.orientation.portrait"), null, (_, _) => Change(index, s => s.Landscape = false))
