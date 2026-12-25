@@ -65,7 +65,9 @@ internal static class Program
         string json = JsonSerializer.Serialize(settings);
         Check(json.Contains("\"Language\":\"other\""), "settings: choice is stored in settings JSON");
         Equal("other", JsonSerializer.Deserialize<MiniSettings>(json)?.Language, "settings: choice round-trips");
-        Equal(LanguageDefault.Code, JsonSerializer.Deserialize<MiniSettings>("{}")?.Language, "settings: old JSON without Language uses the build default");
+        Equal("de", MiniSettings.FromJson("{\"Target\":\"http://127.0.0.1:2942\"}")?.Language, "settings: settings from before the language choice keep German");
+        Equal("en", MiniSettings.FromJson("{\"Language\":\"en\"}")?.Language, "settings: a chosen language is kept");
+        Equal("other", MiniSettings.FromJson(json)?.Language, "settings: FromJson keeps the stored choice");
     }
 
     private static void TestParser()
