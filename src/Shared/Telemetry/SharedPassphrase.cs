@@ -174,7 +174,7 @@ internal static class SharedPassphrase
             Source.Saved => Localizer.T("passphrase.source.saved"),
             _ => Localizer.F("passphrase.source.variable", Variable),
         };
-        return $"{Masked(value)}, {where}" + (all.Count > 1 ? Localizer.F("passphrase.status.alternatives", all.Count - 1) : "");
+        return $"{Masked(value)}, {where}" + (all.Count > 1 ? " " + Localizer.F("passphrase.status.alternatives", all.Count - 1) : "");
     }
 
     /// <summary>The first 3 characters and the length, for status lines.</summary>

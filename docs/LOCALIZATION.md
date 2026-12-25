@@ -1,6 +1,11 @@
 # Localization
 
-The ASCT Mini user interface and dashboards are available in **English**, **German** and **Russian**.
+The ASCT Mini user interface and dashboards are available in **English** and **German**. These two are maintained
+by the author. Other languages are **not shipped**, because the author cannot check them: every user can add
+an own translation with the template [`locales/other.ini`](../locales/other.ini) (see below).
+
+The build on branch `main` starts in English, the build on branch `deutsch` starts in German
+(`src/Shared/Localization/LanguageDefault.cs`); both contain the same files and can switch in the tray menu.
 The localization layer is a small, dependency-free `key=value` reader modeled on Star Citizen's own
 `Data\Localization\<lang>\global.ini` files, so translations stay easy to edit without rebuilding or using a
 spreadsheet.
@@ -11,11 +16,11 @@ spreadsheet.
 | --- | --- |
 | [`locales/en.ini`](../locales/en.ini) | English catalog; also the final fallback |
 | [`locales/de.ini`](../locales/de.ini) | German catalog (the original program strings) |
-| [`locales/ru.ini`](../locales/ru.ini) | Russian catalog |
+| [`locales/other.ini`](../locales/other.ini) | template for an own language (starts as the English text) |
 | [`locales/README.md`](../locales/README.md) | Short translator guide |
 | [`src/Shared/Localization/Localizer.cs`](../src/Shared/Localization/Localizer.cs) | Parser, catalog loader, fallback and language selection |
 
-Each of the three catalogs currently contains **235 keys**. The project embeds the catalog files as resources
+Each of the three files currently contains the same **236 keys**. The project embeds the catalog files as resources
 **and** copies them to `locales\` next to the executable for both `dotnet build` and `dotnet publish`
 (including the standalone single-file publish, where the files stay outside the EXE).
 
@@ -46,7 +51,7 @@ translation change.
 - Keep indexed placeholders such as `{0}` and `{1}` identical across languages. The order in the text can
   differ, but an index must not be dropped, added or renamed.
 - Keep the same key set as `en.ini`. Use `locale.name` for the language's native name in the menu
-  (`English`, `Deutsch`, `Русский`). Keys under `value.*` localize telemetry labels; an unknown value keeps
+  (`English`, `Deutsch`, `Français` …). Keys under `value.*` localize telemetry labels; an unknown value keeps
   the raw game text.
 
 Example:
@@ -58,40 +63,43 @@ display.menu.off=Display {0}: aus
 passphrase.info=Normalerweise nicht nötig: die Passphrase wird selbst aus dem Spielprofil gelesen.\nJetzt: {0}
 ```
 
-## Add or request a language
+## Your own language
 
-No C# changes are required for a new language:
+No C# change and no rebuild are needed:
 
-1. Copy [`locales/en.ini`](../locales/en.ini) to `locales/<code>.ini`, where `<code>` is the lowercase
-   two-letter ISO 639-1 language code used by the system (for example `fr.ini` for French).
-2. Set `locale.name=Français`, translate the values and leave keys and placeholders untouched.
-3. Run `dotnet build src/TURZX.ASCT.Mini/TURZX.ASCT.Mini.csproj`. The project's `locales/*.ini` glob embeds and
-   copies the new file automatically. It then appears in the tray language menu under its native name.
-4. For review, add `<code>` to the catalogs list in
-   [`tests/TURZX.ASCT.Mini.Tests/Program.cs`](../tests/TURZX.ASCT.Mini.Tests/Program.cs), run the tests and
-   include the translated file in a pull request or issue.
+1. Open `locales\other.ini` next to `TURZX.ASCT.Mini.exe` (it starts as the English text).
+2. Set `locale.name` to the native name of your language (for example `locale.name=Français`), translate the
+   values and leave keys and placeholders untouched. Save as UTF-8.
+3. Restart ASCT Mini and choose the language in the tray menu under **Language / Sprache**.
 
-`auto` matches the system UI language's two-letter code against the available catalogs. A newly added
-`fr.ini` is therefore also selected automatically on `fr-FR` systems. Unsupported languages and unknown saved
-codes fall back to `auto`, which resolves to English when no matching catalog exists. For a language whose
-code is not a two-letter culture name, select it explicitly from the menu.
+For more than one own language, copy `other.ini` to `locales\<code>.ini` (lowercase two-letter ISO 639-1 code,
+for example `fr.ini`); `Auto` then also picks it on a Windows in that language.
 
-Language requests and corrections are welcome as GitHub issues or pull requests. Please do not rename the
-project, change protocol/trade names, or alter the license or its Required Notice. Translators do not need to
-touch C#; a complete `.ini` file with the same keys is enough.
+Only English and German are maintained in this repository. **Pull requests with further languages are not
+merged**, because the author cannot check them; please share your own file with others yourself. Corrections
+to `en.ini` and `de.ini` are welcome.
+
+`auto` matches the system UI language's two-letter code against the available catalogs. An own `fr.ini` is
+therefore also selected automatically on `fr-FR` systems. Unknown saved codes fall back to `auto`, which
+resolves to English when no matching catalog exists. `other.ini` is never picked by `auto`; select it from the
+menu.
+
+Please do not rename the project, change protocol/trade names, or alter the license or its Required Notice in
+a translation.
 
 ## Choosing a language
 
-Open the tray icon menu and choose **Language / Sprache / Язык** → **Auto**, **English**, **Deutsch** or
-**Русский**. The choice is stored as `"Language"` in `%APPDATA%\TURZX.SC.Mini\settings.json`:
+Open the tray icon menu and choose **Language / Sprache** → **Auto**, **English**, **Deutsch** or your own
+language from `other.ini`. The choice is stored as `"Language"` in `%APPDATA%\TURZX.SC.Mini\settings.json`:
 
 ```json
 {
-  "Language": "ru"
+  "Language": "de"
 }
 ```
 
-`"auto"` is the default; older settings files without the field also use it. A missing or unknown code is
+Without the field (fresh install, older settings file) the build default is used: `en` on `main`, `de` on
+`deutsch`. A missing or unknown code is
 treated as `auto`. The change applies immediately without restarting:
 
 - the tray menu and tooltip use the new language the next time they are shown/refreshed;
@@ -101,7 +109,7 @@ treated as `auto`. The change applies immediately without restarting:
 
 ## What is translated, and what stays as-is
 
-The 235 keys per catalog cover the tray menu and tooltip, display status/error prefixes, telemetry and
+The keys cover the tray menu and tooltip, display status/error prefixes, telemetry and
 passphrase dialogs, dashboard labels/chips/statuses and display-side telemetry value labels, plus all 3.5-inch,
 flexible-layout and SC 5.0 page captions.
 
@@ -116,7 +124,7 @@ The following are intentionally left as technical identifiers or game data rathe
 - master modes and telemetry codes: `SCM`, `NAV`, `STEALTH`, cockpit annunciator names
   (`PWR WPN THR SHLD COOL QDRV RADR PROX HIT MISL`), currency/unit abbreviations (`aUEC`, `m/s`, `km`, `Gm`,
   `Mm`, `G`, `H2`, `QT`, `O2`, `FPS`, `CPU`, `GPU`, `VRAM`, `PING ms`, `kbit/s`, `ms`, `%`, `°`, `k`) and
-  `CM` for countermeasures (`EVA` is also kept as a technical value in the Russian catalog);
+  `CM` for countermeasures;
 - telemetry payload: ship, manufacturer, location, jurisdiction, mission title/objective, warning text, raw
   event codes without a `value.event.*` entry and numeric formatting;
 - a few universal UI tokens: the `OK` button and the `SC:` tooltip prefix.
@@ -135,6 +143,6 @@ dotnet run --project tests/TURZX.ASCT.Mini.Tests
 ```
 
 The dependency-free test runner checks the parser, UTF-8 catalogs and key/placeholder parity, `auto` selection
-for Russian/German/other cultures, settings JSON round-trip, runtime switching, English fallback, a malformed
-template, discovery of an external new language and a render pass of both dashboards in Russian. The
+for German and other cultures, the build default language, settings JSON round-trip, runtime switching, English
+fallback, a malformed template, discovery of an external new language and a render pass of both dashboards. The
 `--embedded-only` mode (run from a copy without `locales\`) checks the embedded fallback catalogs.

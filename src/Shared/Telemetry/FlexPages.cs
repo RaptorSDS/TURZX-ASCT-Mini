@@ -145,7 +145,7 @@ internal sealed partial class FlexDashboard
         if (Str(v, "jurisdiction") is { } jur) where.Add((jur.ToUpperInvariant(), Dim));
         if (Bool(v, "armistice") is { } armistice)
             where.Add((Localizer.T(armistice ? "nav.armistice" : "nav.no_armistice"), armistice ? Good : Dim));
-        if (Dbl(v, "crimestat") is { } cs && cs > 0) where.Add((Localizer.F("nav.crimestat", cs), Bad));
+        if (Dbl(v, "crimestat") is { } cs && cs > 0) where.Add((Localizer.F("nav.crimestat", cs.ToString("0", CultureInfo.CurrentCulture)), Bad));
 
         string? dest = Str(q, "qt_dest");
         Block target = TextBlock(Localizer.T("nav.quantum_target"), dest?.ToUpperInvariant(), title, Accent, 2,
@@ -548,7 +548,7 @@ internal sealed partial class FlexDashboard
         Block time = BigRow((Localizer.T("dash.time_left"), left is null ? Localizer.T("mission.open") : Duration(left), leftColor),
             (Localizer.T("nav.location"), Str(v, "location") ?? "-", Text));
         var extra = new List<(string, Color)>();
-        if (Dbl(v, "crimestat") is { } cs && cs > 0) extra.Add((Localizer.F("nav.crimestat", cs), Bad));
+        if (Dbl(v, "crimestat") is { } cs && cs > 0) extra.Add((Localizer.F("nav.crimestat", cs.ToString("0", CultureInfo.CurrentCulture)), Bad));
         if (Bool(v, "armistice") == true) extra.Add((Localizer.T("nav.armistice"), Good));
 
         if (compact)

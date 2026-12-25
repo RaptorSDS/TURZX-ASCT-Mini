@@ -26,15 +26,20 @@ siehe [Lizenz](#lizenz).
 
 ## Sprache
 
-Die Oberfläche ist auf **Deutsch, Englisch und Russisch** verfügbar. Im Tray-Menü unter **Sprache** wählst du
-**Automatisch**, **English**, **Deutsch** oder **Русский**. Die Auswahl wird als `Language` in
-`%APPDATA%\TURZX.SC.Mini\settings.json` gespeichert und wirkt sofort ohne Neustart. „Automatisch“ folgt der
-Windows-Anzeigesprache (Russisch/Deutsch, sonst Englisch).
+Die Oberfläche gibt es auf **Englisch und Deutsch**. Im Tray-Menü unter **Sprache / Language** wählst du
+**Automatisch**, **English**, **Deutsch** oder deine eigene Sprache aus `other.ini`. Die Auswahl wird als
+`Language` in `%APPDATA%\TURZX.SC.Mini\settings.json` gespeichert und wirkt sofort ohne Neustart.
+
+- Branch **`main`** (die Releases) startet auf **Englisch**, Branch **`deutsch`** startet auf **Deutsch**;
+  sonst sind beide gleich und können jederzeit umschalten.
+- **Weitere Sprachen** fügst du selbst hinzu: `locales\other.ini` neben der EXE übersetzen, `locale.name` auf
+  den Namen der Sprache setzen, neu starten. Gepflegt werden nur Englisch und Deutsch, andere Sprachen kann ich
+  nicht kontrollieren und nehme sie deshalb nicht auf.
 
 Die Texte liegen als editierbare UTF-8-Dateien `key=value` in `locales\` (zusätzlich als eingebettete
-Rückfallebene). Fehlende Schlüssel oder Dateien fallen auf Englisch zurück. Weitere Sprachen lassen sich als
-`locales\<code>.ini` ohne Codeänderung beitragen; Format, Fallback und Hinweise für Übersetzer stehen in
-[docs/LOCALIZATION.md](docs/LOCALIZATION.md).
+Rückfallebene). Fehlende Schlüssel oder Dateien fallen auf Englisch zurück. Format und Hinweise:
+[docs/LOCALIZATION.md](docs/LOCALIZATION.md). Die Sprachumschaltung stammt aus einem Pull Request von
+[@sKeepers](https://github.com/sKeepers) – danke!
 
 ## Funktionen
 

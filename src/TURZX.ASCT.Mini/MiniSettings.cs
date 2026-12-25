@@ -12,8 +12,11 @@ internal sealed class MiniSettings
 {
     /// <summary>The game's local gRPC server.</summary>
     public string Target { get; set; } = "http://127.0.0.1:2942";
-    /// <summary>UI language: "auto" (system language) or a code from locales\*.ini ("en", "de", "ru", …).</summary>
-    public string Language { get; set; } = "auto";
+    /// <summary>UI language: a code from locales\*.ini ("en", "de", "other", …) or "auto" (Windows display language).
+    /// Without the field: LanguageDefault.Code (English on main, German on the deutsch branch).</summary>
+    public string Language { get; set; } = TURZX.StarCitizen.Localization.LanguageDefault.Code;
+    /// <summary>The "running in the notification area" hint was shown once (first start only, not at every autostart).</summary>
+    public bool TrayHintShown { get; set; }
     /// <summary>Optional Game.log; when set, the server address is read from it on every connect.</summary>
     public string? GameLog { get; set; }
     /// <summary>Older versions: the SC 5.0 passphrase. Now kept once for all TURZX programs (SharedPassphrase);

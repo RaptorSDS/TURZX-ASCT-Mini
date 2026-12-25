@@ -23,8 +23,8 @@ Made by **Tobias Baumann ([@RaptorSDS](https://github.com/RaptorSDS))**. Non-com
 >   the displays connected by USB. Nothing goes to the network or the internet.
 > * Contact (support and privacy): Tobias, raptorsds@googlemail.com, or [GitHub issues](../../issues).
 
-The program UI is available in English, German and Russian. By default it follows the Windows UI language
-(English if there is no matching translation). Menu names below are given in German with a translation; the
+The program UI is available in English and German (branch `main` starts in English, branch `deutsch` in
+German). Further languages can be added by every user with `locales\other.ini`. Menu names below are given in German with a translation; the
 same commands appear in the selected language. See [docs/LOCALIZATION.md](docs/LOCALIZATION.md).
 
 ## Features
@@ -97,14 +97,18 @@ No other program (e.g. the manufacturer's software) may use the same port at the
 
 ### Language
 
-Choose **Sprache / Language / Язык** in the tray menu: **Auto**, **English**, **Deutsch** or **Русский**. The
-choice is stored as `Language` in `%APPDATA%\TURZX.SC.Mini\settings.json` and applies immediately without a
-restart. `Auto` follows the Windows UI language (Russian/German if available, otherwise English).
+Choose **Language / Sprache** in the tray menu: **Auto**, **English**, **Deutsch** or your own language from
+`other.ini`. The choice is stored as `Language` in `%APPDATA%\TURZX.SC.Mini\settings.json` and applies
+immediately without a restart. `Auto` follows the Windows display language (German, otherwise English).
+
+- Branch **`main`** (the releases) starts in **English**, branch **`deutsch`** starts in **German**.
+- **Other languages** you add yourself: translate `locales\other.ini` next to the EXE, set `locale.name` to the
+  name of your language, restart. Only English and German are maintained; other languages cannot be checked by
+  the author and are therefore not merged.
 
 The interface and dashboard captions use editable UTF-8 `key=value` files in `locales\` (also embedded as a
-fallback). Missing keys or files fall back to English. Additional languages can be contributed as
-`locales\<code>.ini` without code changes; format, fallback and contribution notes are in
-[docs/LOCALIZATION.md](docs/LOCALIZATION.md).
+fallback). Missing keys or files fall back to English. Format and notes: [docs/LOCALIZATION.md](docs/LOCALIZATION.md).
+The language switch comes from a pull request by [@sKeepers](https://github.com/sKeepers) – thank you!
 
 ### Your own ship pictures
 

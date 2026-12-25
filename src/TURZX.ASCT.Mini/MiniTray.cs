@@ -76,17 +76,25 @@ internal sealed class MiniTray : ApplicationContext
         if (settings.Passphrase is not null && SharedPassphrase.Saved()) { settings.Passphrase = null; settings.Save(); }
         _ = TelemetryReader.RunAsync(settings.Target, settings.GameLog, live, stop.Token, () => null);
         _ = Task.Run(() => RenderLoop(shipsFolder, stop.Token));
+        // Started again (shortcut, Start menu): the second instance sets the event, this one opens its menu.
         _ = Task.Run(() =>
         {
-            while (!stop.IsCancellationRequested)
+            try
             {
-                if (showSignal.WaitOne(400))
-                    ui.Post(_ => ShowMenu(), null);
+                while (!stop.IsCancellationRequested)
+                    if (showSignal.WaitOne(400) && !stop.IsCancellationRequested)
+                        ui.Post(_ => ShowMenu(), null);
             }
+            catch (ObjectDisposedException) { } // program is closing
         });
         UpdateTooltip();
-        ui.Post(_ => icon.ShowBalloonTip(8000, Title,
-            Localizer.T("tray.running_hint"), ToolTipIcon.Info), null);
+        // Only on the first start: where the program is and how to open it. Not at every Windows start.
+        if (!settings.TrayHintShown)
+        {
+            settings.TrayHintShown = true;
+            settings.Save();
+            ui.Post(_ => icon.ShowBalloonTip(8000, Title, Localizer.T("tray.running_hint"), ToolTipIcon.Info), null);
+        }
     }
 
     /// <summary>The ASCT Mini symbol (asct-mini.ico in the exe) in the tray size of this screen.</summary>

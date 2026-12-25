@@ -20,11 +20,11 @@ internal static class Program
         if (args.Contains("--embedded-only"))
         {
             // Run this mode from a copy without a locales folder to verify the embedded catalogs.
-            Localizer.Initialize("ru");
-            Equal("ru", Localizer.Language, "embedded-only: Russian loaded without external files");
-            Equal("Выход", Localizer.T("tray.exit"), "embedded-only: translated lookup");
-            Localizer.SetLanguage("de");
+            Localizer.Initialize("de");
+            Equal("de", Localizer.Language, "embedded-only: German loaded without external files");
             Equal("Beenden", Localizer.T("tray.exit"), "embedded-only: German lookup");
+            Localizer.SetLanguage("other");
+            Equal("other", Localizer.Language, "embedded-only: other.ini template embedded");
             Console.WriteLine(failures == 0 ? "EMBEDDED-ONLY TESTS PASSED" : $"{failures} EMBEDDED-ONLY TEST(S) FAILED");
             return failures == 0 ? 0 : 1;
         }
@@ -58,12 +58,14 @@ internal static class Program
 
     private static void TestSettings()
     {
-        Equal("auto", new MiniSettings().Language, "settings: default language is auto");
-        var settings = new MiniSettings { Language = "ru" };
+        string buildDefault = LanguageDefault.Code;
+        Check(buildDefault == "en" || buildDefault == "de", $"settings: build default language is en or de ({buildDefault})");
+        Equal(LanguageDefault.Code, new MiniSettings().Language, "settings: fresh settings use the build default language");
+        var settings = new MiniSettings { Language = "other" };
         string json = JsonSerializer.Serialize(settings);
-        Check(json.Contains("\"Language\":\"ru\""), "settings: choice is stored in settings JSON");
-        Equal("ru", JsonSerializer.Deserialize<MiniSettings>(json)?.Language, "settings: choice round-trips");
-        Equal("auto", JsonSerializer.Deserialize<MiniSettings>("{}")?.Language, "settings: old JSON without Language uses auto");
+        Check(json.Contains("\"Language\":\"other\""), "settings: choice is stored in settings JSON");
+        Equal("other", JsonSerializer.Deserialize<MiniSettings>(json)?.Language, "settings: choice round-trips");
+        Equal(LanguageDefault.Code, JsonSerializer.Deserialize<MiniSettings>("{}")?.Language, "settings: old JSON without Language uses the build default");
     }
 
     private static void TestParser()
@@ -80,20 +82,21 @@ internal static class Program
     private static Dictionary<string, Dictionary<string, string>> TestCatalogs(string locales)
     {
         var catalogs = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
-        foreach (string code in new[] { "en", "de", "ru" })
+        foreach (string code in new[] { "en", "de", "other" })
         {
             string path = Path.Combine(locales, code + ".ini");
             Check(File.Exists(path), $"catalog exists: {code}.ini next to the test executable");
             if (File.Exists(path)) catalogs[code] = Localizer.Parse(File.ReadAllText(path, Encoding.UTF8));
         }
-        Check(catalogs.Count == 3, "catalogs: en, de and ru loaded");
+        Check(catalogs.Count == 3, "catalogs: en, de and other loaded");
+        Check(!File.Exists(Path.Combine(locales, "ru.ini")), "catalogs: only en, de and the other.ini template are shipped");
         if (catalogs.Count != 3) return catalogs;
         string[] resources = typeof(Localizer).Assembly.GetManifestResourceNames();
-        foreach (string code in new[] { "en", "de", "ru" })
+        foreach (string code in new[] { "en", "de", "other" })
             Check(resources.Contains("locales/" + code + ".ini"), $"catalog: {code}.ini is embedded as fallback");
 
         Check(catalogs["en"].Count > 200, $"catalogs: substantial key set ({catalogs["en"].Count} keys)");
-        foreach (string code in new[] { "de", "ru" })
+        foreach (string code in new[] { "de", "other" })
         {
             Equal(string.Join("|", catalogs["en"].Keys.Order()), string.Join("|", catalogs[code].Keys.Order()), $"catalog parity: {code} has exactly the English keys");
             Check(catalogs[code].Values.All(v => v.Length > 0), $"catalog: no empty {code} values");
@@ -101,7 +104,8 @@ internal static class Program
                 Placeholders(pair.Value).SetEquals(Placeholders(catalogs[code].GetValueOrDefault(pair.Key) ?? "")));
             Check(placeholders, $"catalog: placeholder parity for {code}");
         }
-        Check(catalogs["ru"].GetValueOrDefault("tray.exit") == "Выход", "catalog: Russian translation present");
+        Check(catalogs["other"].Where(p => p.Key != "locale.name").All(p => catalogs["en"].GetValueOrDefault(p.Key) == p.Value),
+            "catalog: other.ini template starts as the English text");
         Check(catalogs["de"].GetValueOrDefault("tray.exit") == "Beenden", "catalog: original German string kept");
         Check(catalogs["en"].GetValueOrDefault("tray.exit") == "Exit", "catalog: English translation present");
         return catalogs;
@@ -117,9 +121,8 @@ internal static class Program
         {
             CultureInfo.CurrentUICulture = new CultureInfo("ru-RU");
             Localizer.Initialize("auto");
-            Equal("ru", Localizer.Language, "auto: ru-RU selects Russian");
-            Equal("Выход", Localizer.T("tray.exit"), "ru lookup");
-            Equal("Дисплей 1: выкл.", Localizer.F("display.menu.off", 1), "ru formatted lookup");
+            Equal("en", Localizer.Language, "auto: ru-RU without ru.ini selects English");
+            Equal("Display 1: off", Localizer.F("display.menu.off", 1), "en formatted lookup");
 
             CultureInfo.CurrentUICulture = new CultureInfo("de-AT");
             Localizer.Initialize("auto");
@@ -138,10 +141,8 @@ internal static class Program
         Equal("auto", Localizer.NormalizePreference("xx"), "unsupported saved choice falls back to auto");
         Check(Localizer.AvailableLanguages.Contains("zz"), "external catalog: new language discovered without code changes");
         Equal("Testish", Localizer.DisplayName("zz"), "external catalog: native display name");
-        Check(Localizer.SetLanguage("ru"), "SetLanguage: effective language changed");
-        Equal("ru", Localizer.Language, "SetLanguage: runtime switch without restart");
-        Equal("Выход", Localizer.T("tray.exit"), "runtime switch: Russian active immediately");
-        Localizer.SetLanguage("de");
+        Check(Localizer.SetLanguage("de"), "SetLanguage: effective language changed");
+        Equal("de", Localizer.Language, "SetLanguage: runtime switch without restart");
         Equal("Beenden", Localizer.T("tray.exit"), "runtime switch: German active immediately");
         Localizer.SetLanguage("en");
         Equal("Exit", Localizer.T("tray.exit"), "runtime switch: English active immediately");
@@ -160,7 +161,8 @@ internal static class Program
 
     private static void TestRendering()
     {
-        Localizer.SetLanguage("ru");
+        Localizer.SetLanguage("de");
+        Equal(" (+1 Ersatz)", " " + Localizer.F("passphrase.status.alternatives", 1), "catalog: trimmed value, space added by the code");
         var values = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase)
         {
             ["state"] = "ship", ["ship"] = "Gladius", ["maker"] = "AEGIS", ["mode"] = "SCM",
@@ -186,21 +188,21 @@ internal static class Program
         using var dashboard = new Dashboard(null);
         using (Bitmap portrait = dashboard.Render(values, landscape: false))
         {
-            Equal(new Size(320, 480), portrait.Size, "render: Russian 320x480 dashboard");
-            portrait.Save(Path.Combine(outDir, "dashboard-ru-portrait.png"));
+            Equal(new Size(320, 480), portrait.Size, "render: German 320x480 dashboard");
+            portrait.Save(Path.Combine(outDir, "dashboard-de-portrait.png"));
         }
         using (Bitmap wide = dashboard.Render(values, landscape: true))
         {
-            Equal(new Size(480, 320), wide.Size, "render: Russian 480x320 dashboard");
-            wide.Save(Path.Combine(outDir, "dashboard-ru-wide.png"));
+            Equal(new Size(480, 320), wide.Size, "render: German 480x320 dashboard");
+            wide.Save(Path.Combine(outDir, "dashboard-de-wide.png"));
         }
 
         using var flex = new FlexDashboard(null);
         foreach (FlexDashboard.Part part in Enum.GetValues<FlexDashboard.Part>())
         {
             using Bitmap picture = flex.Render(values, part, 960, 320);
-            Equal(new Size(960, 320), picture.Size, $"render: Russian flexible page {part}");
-            picture.Save(Path.Combine(outDir, $"flex-ru-{part}.png"));
+            Equal(new Size(960, 320), picture.Size, $"render: German flexible page {part}");
+            picture.Save(Path.Combine(outDir, $"flex-de-{part}.png"));
         }
     }
 
