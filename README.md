@@ -65,8 +65,8 @@ Rückfallebene). Fehlende Schlüssel oder Dateien fallen auf Englisch zurück. F
 
 ## Alpha: Ocypus Sigma ES55 (5,5")
 
-> 🧪 **Alpha, in `main` enthalten.** Fertig gebaut bisher nur als Vorabversion
-> [v2.1.0-es55-alpha](../../releases/tag/v2.1.0-es55-alpha), noch nicht in v2.1.0. Läuft an einem echten ES55
+> 🧪 **Alpha, in `main` enthalten.** Fertig gebaut ab Release
+> [v2.2.0](../../releases/tag/v2.2.0). Läuft an einem echten ES55
 > (`VID_33C3&PID_7789`, Firmware 4.1), andere Firmware-Stände sind nicht getestet. Benutzung auf eigenes Risiko.
 
 - Unterstützt das **Ocypus Sigma ES55** (5,5", 960 × 480, USB-ID `33C3:7789`), standardmäßig **hochkant** (480 × 960),
