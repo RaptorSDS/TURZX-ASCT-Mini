@@ -108,6 +108,10 @@ internal sealed class LiveState
     private ulong? lastSequence;
     private DateTime sequenceTime;
     private string? lastEvent;
+    // SC 5.0: the tracked contract's details come in a single frame per revision and are left out afterwards. The
+    // screens look at the newest frame only about once a second, so they have to be kept here, where every frame passes.
+    private uint? contractRevision;
+    private ContractDetails? contractDetails;
 
     /// <param name="authRefused">The game answered but refused the passphrase (SC 5.0).</param>
     /// <param name="noPassphrase">The game answered UNAVAILABLE: it has no passphrase yet (SC 5.0).</param>
@@ -116,7 +120,7 @@ internal sealed class LiveState
         lock (gate)
         {
             connected = value; refused = !value && authRefused; noPass = !value && noPassphrase;
-            if (!value) { frame = null; lastSequence = null; }
+            if (!value) { frame = null; lastSequence = null; contractRevision = null; contractDetails = null; }
         }
     }
 
@@ -124,6 +128,7 @@ internal sealed class LiveState
     {
         lock (gate)
         {
+            KeepContract(f);
             frame = f;
             frameTime = DateTime.UtcNow;
             if (f.Header is { } header)
@@ -138,6 +143,15 @@ internal sealed class LiveState
                 eventTime = frameTime;
             }
         }
+    }
+
+    /// <summary>Remembers the contract details and puts them into later frames of the same revision.</summary>
+    private void KeepContract(TelemetryStreamResponse f)
+    {
+        if (f.Actor?.State?.TrackedContract is not { } tracked) return;
+        if (tracked.Details is { } details) { contractRevision = tracked.Revision; contractDetails = details; }
+        // A new revision whose details have not come yet: wait for them.
+        else if (contractRevision == tracked.Revision) tracked.Details = contractDetails;
     }
 
     /// <summary>state: "offline" (no connection), "auth" (SC 5.0 refused the passphrase), "nopass" (SC 5.0: the

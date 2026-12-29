@@ -51,8 +51,8 @@ same commands appear in the selected language. See [docs/LOCALIZATION.md](docs/L
 ## Alpha: Ocypus Sigma ES55 (5.5")
 
 > 🧪 **Alpha, included in `main`.** Ready-made only as the pre-release
-> [v2.1.0-es55-alpha](../../releases/tag/v2.1.0-es55-alpha) so far, not in v2.1.0 yet. Windows recognizes a real ES55 as
-> `VID_33C3&PID_7789`; the picture output has only been tested against a simulated display. Use at your own risk.
+> [v2.1.0-es55-alpha](../../releases/tag/v2.1.0-es55-alpha) so far, not in v2.1.0 yet. Works on one real ES55
+> (`VID_33C3&PID_7789`, firmware 4.1); other firmware versions are untested. Use at your own risk.
 
 - Supports the **Ocypus Sigma ES55** (5.5", 960 × 480, USB ID `33C3:7789`), **upright** (480 × 960) by default, e.g. next
   to the monitor; landscape works too.
@@ -96,7 +96,7 @@ Then restart Star Citizen.
 | Menu | Effect |
 | --- | --- |
 | **Display 1 / Display 2 → Anschluss** (port) | Pick a COM port or `Aus` (off). Detected displays are labelled (`COM3 (Turzx)`, `COM7 (XuanFang)`), below them large Turzx USB displays (`USB 5.2 inch (1280x720)`). A port always belongs to one display only. |
-| **→ Protokoll** (protocol) | `Automatisch` (automatic, from the USB serial number, otherwise Turzx), `Turzx`, `XuanFang (Rev. B)` or `Ocypus Sigma ES55` (alpha, picture output not yet tested on real hardware, [German notes](docs/es55-display.md)) |
+| **→ Protokoll** (protocol) | `Automatisch` (automatic, from the USB serial number, otherwise Turzx), `Turzx`, `XuanFang (Rev. B)` or `Ocypus Sigma ES55` (alpha, tested on one device so far, [German notes](docs/es55-display.md)) |
 | **→ Helligkeit** (brightness) | 0 (dark) to 100 %, applies immediately |
 | **→ Ausrichtung** (orientation) | `Hochkant` (portrait) 320 × 480 (ship top, pilot bottom) or `Quer 90°` (landscape) 480 × 320 (ship left, pilot right) |
 | **→ Um 180° drehen** (turn 180°), **Neu senden** (send again) | reopen the port and send the whole picture |

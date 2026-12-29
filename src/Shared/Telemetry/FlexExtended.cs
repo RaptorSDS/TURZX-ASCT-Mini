@@ -25,13 +25,57 @@ internal sealed partial class FlexDashboard
         }
         else
         {
-            float a = MathF.Round(box.Height * 0.48f), b = MathF.Round(box.Height * 0.71f);
-            DrawShip(g, new RectangleF(0, 0, box.Width, a), ship, dimmed, blinkOn);
-            DrawPlayer(g, new RectangleF(0, a + 1, box.Width, b - a - 1), v);
+            // Upright (ES55 480 x 960): most room for the ship and its shields, the details at the bottom kept small.
+            float a = MathF.Round(box.Height * 0.52f), b = MathF.Round(box.Height * 0.753f);
+            DrawShip(g, new RectangleF(0, 0, box.Width, a), ship, dimmed, blinkOn, stacked: true);
+            DrawPlayerWide(g, new RectangleF(0, a + 1, box.Width, b - a - 1), v);
             DrawDetails(g, new RectangleF(0, b + 1, box.Width, box.Height - b - 1), v, ship, dimmed);
             HLine(g, a, 0, box.Width);
             HLine(g, b, 0, box.Width);
         }
+    }
+
+    /// <summary>
+    /// The player in a wide, low box: bars left, pulse with the temperature below it, breathable air right. The line
+    /// under the bars shows the balance, or for a few seconds the last event, so nothing moves when one comes.
+    /// </summary>
+    private void DrawPlayerWide(Graphics g, RectangleF box, IReadOnlyDictionary<string, object> v)
+    {
+        string who = Dashboard.Who(v);
+        PageHeader(g, box, who.Length > 0 ? who : Localizer.T("dash.pilot"), null, Dim);
+        RectangleF body = Body(box);
+
+        float left = MathF.Round(body.Width * 0.56f), cell = (body.Width - left - 2 * Pad) / 2;
+        Block bars = Bars([(Localizer.T("dash.health"), "hp"), ("O2", "o2"), (Localizer.T("dash.food"), "food"), (Localizer.T("dash.water"), "water")],
+            v, false, twoFrom: 0);
+        string? ev = Str(v, "event");
+        var line = new Block(
+            (g, w) => 30,
+            (g, r) =>
+            {
+                if (ev is not null)
+                {
+                    Color c = ev is "DEAD" or "DOWNED" ? Bad : Warn;
+                    using (var pen = new Pen(c, 2f)) g.DrawRectangle(pen, r.X + 1, r.Y + 1, r.Width - 2, r.Height - 2);
+                    DrawShrunk(g, Dashboard.LabelValue("event", ev), value, c, r.X + 4, r.Y + 6, r.Width - 8, centre: true);
+                }
+                else if (v.TryGetValue("uec", out object? o) && o is long credits)
+                {
+                    DrawText(g, "aUEC", small, Dim, r.X, r.Y + 9);
+                    DrawRight(g, credits.ToString("N0", CultureInfo.CurrentCulture), value, Warn, r.Right, r.Y + 7);
+                }
+            });
+        Column(g, new RectangleF(body.X, body.Y, left, body.Height), [bars, line]);
+
+        string temp = Dbl(v, "ext_temp") is { } d ? d.ToString("0", CultureInfo.CurrentCulture) + "°" : "-";
+        bool? air = Bool(v, "air");
+        Block Cell(string caption, string text, Color color) => new((g, w) => 48, (g, r) => Big(g, r.X, r.Y, r.Width, caption, text, color), MinWidth: cell);
+        float x = body.X + left + Pad;
+        Column(g, new RectangleF(x, body.Y, cell, body.Height),
+            [Cell(Localizer.T("dash.pulse"), Num(v, "heart", "0"), Text), Cell(Localizer.T("dash.temp"), temp, Text)]);
+        // Same place and size as the pulse beside it.
+        Big(g, x + cell + Pad, body.Y, cell, Localizer.T("dash.air"),
+            air is null ? "-" : air.Value ? Localizer.T("dash.ok") : Localizer.T("dash.none"), air == false ? Bad : Good);
     }
 
     /// <summary>Header = where you are; below it only what the game sends at the moment.</summary>
