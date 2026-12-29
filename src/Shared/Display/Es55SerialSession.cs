@@ -23,7 +23,7 @@ internal interface IEs55Link : IDisposable
 }
 
 /// <summary>
-/// ALPHA: Ocypus Sigma ES55 (5.5", 960 x 480) and other HONGTAI / TXW818 displays (USB vendor 33C3, serial port).
+/// BETA: Ocypus Sigma ES55 (5.5", 960 x 480) and other HONGTAI / TXW818 displays (USB vendor 33C3, serial port).
 /// Protocol facts from public projects (list and licenses: docs/es55-display.md), no code taken from them;
 /// not yet checked on real hardware.
 /// The display takes whole JPEG frames only and falls back to its own start picture about 3 s after the last one,

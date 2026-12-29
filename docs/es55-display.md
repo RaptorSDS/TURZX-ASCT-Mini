@@ -1,6 +1,6 @@
-# Ocypus Sigma ES55 (5,5", 960 x 480) – Alpha
+# Ocypus Sigma ES55 (5,5", 960 x 480) – Beta
 
-ASCT Mini kann Bilder an das ES55 schicken. Status: **Alpha**. Läuft an einem echten ES55
+ASCT Mini kann Bilder an das ES55 schicken. Status: **Beta**. Läuft an einem echten ES55
 (`USB\VID_33C3&PID_7789`, Modell `TXW818-ST7701S-5.5inch-hor`, Firmware 4.1, mit Längen-Header). Das Protokoll selbst ist gesichert: Zwei unabhängige Projekte für das ES55
 ([ocypus-screen](https://github.com/bobtale/ocypus-screen), [unraid-ocypus-es55-display](https://github.com/sebaestabien/unraid-ocypus-es55-display))
 nennen dieselbe USB-ID `33C3:7789` und dieselbe Übertragung (COM-Port, JPEG-Vollbilder mit Längen-Header und Prüfsumme).
@@ -9,7 +9,7 @@ nennen dieselbe USB-ID `33C3:7789` und dieselbe Übertragung (COM-Port, JPEG-Vol
 
 1. **Ocypus Display** ganz beenden (auch im Tray), der COM-Port lässt sich nur einmal öffnen.
 2. Geräte-Manager → Anschlüsse (COM & LPT) → Eigenschaften → Details → Hardware-IDs: Dort sollte
-   `VID_33C3&PID_7789` stehen. Fehlt ein COM-Port mit dieser ID, funktioniert die Alpha mit diesem Display nicht.
+   `VID_33C3&PID_7789` stehen. Fehlt ein COM-Port mit dieser ID, funktioniert die Beta mit diesem Display nicht.
 
 ## ASCT Mini
 
@@ -22,7 +22,7 @@ nennen dieselbe USB-ID `33C3:7789` und dieselbe Übertragung (COM-Port, JPEG-Vol
 
 ## Wenn etwas nicht stimmt
 
-Schalter dafür stehen im Menü **ES55 (Alpha)**; es steht beim jeweiligen Display.
+Schalter dafür stehen im Menü **ES55 (Beta)**; es steht beim jeweiligen Display.
 
 | Beobachtung | Versuch |
 | --- | --- |
