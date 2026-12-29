@@ -50,8 +50,8 @@ same commands appear in the selected language. See [docs/LOCALIZATION.md](docs/L
 
 ## Alpha: Ocypus Sigma ES55 (5.5")
 
-> 🧪 **Alpha, included in `main`.** Ready-made only as the pre-release
-> [v2.1.0-es55-alpha](../../releases/tag/v2.1.0-es55-alpha) so far, not in v2.1.0 yet. Works on one real ES55
+> 🧪 **Alpha, included in `main`.** Ready-made from release
+> [v2.2.0](../../releases/tag/v2.2.0) on. Works on one real ES55
 > (`VID_33C3&PID_7789`, firmware 4.1); other firmware versions are untested. Use at your own risk.
 
 - Supports the **Ocypus Sigma ES55** (5.5", 960 × 480, USB ID `33C3:7789`), **upright** (480 × 960) by default, e.g. next
