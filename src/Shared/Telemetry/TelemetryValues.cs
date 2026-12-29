@@ -19,10 +19,6 @@ internal static class TelemetryValues
     private static string? qtDestination;
     private static double qtStartDistance;
 
-    // SC 5.0: the tracked contract's details come only once per revision (then the field is left out): keep them.
-    private static uint? contractRevision;
-    private static ContractDetails? contractDetails;
-
     /// <summary>Names of the shield faces in the order SC sends them. Official (types.proto of cig-oss/
     /// sc-stardeck-plugin): Front, Back, Left, Right; 1 entry = bubble, 2 = front/back, 4 = quadrants.</summary>
     private static string[] FaceNames(int count) => count switch
@@ -39,7 +35,6 @@ internal static class TelemetryValues
         if (frame is null) return v;
 
         frameIs50 = frame.Header is not null || frame.Game is not null;
-        if (frame.Actor?.State?.TrackedContract is null) { contractRevision = null; contractDetails = null; }
         AddVehicle(v, frame.Vehicle?.State);
         AddWeapons(v, frame.Weapons);
         AddActor(v, frame.Actor);
@@ -308,12 +303,8 @@ internal static class TelemetryValues
             if (st.PlayerName is { Length: > 0 } player) v["player"] = player;
             v["crimestat"] = (long)st.CrimeStat;
             if (st.Location is { } loc) AddLocation(v, loc);
-            if (st.TrackedContract is { } tracked)
-            {
-                if (tracked.Details is { } details) { contractRevision = tracked.Revision; contractDetails = details; }
-                // Details missing but same revision: keep the last ones. A new revision without details yet: wait.
-                if (contractDetails is not null && contractRevision == tracked.Revision) AddContract(v, contractDetails);
-            }
+            // The game sends the details only once per revision; LiveState puts them back into every later frame.
+            if (st.TrackedContract?.Details is { } contract) AddContract(v, contract);
         }
         if (a.Environment is { } env)
         {
