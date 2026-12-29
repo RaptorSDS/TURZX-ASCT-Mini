@@ -12,6 +12,30 @@ flexible layout at full resolution with more values (like TURZX ASCT Web).
 
 ![Dashboard in landscape](docs/vorschau-quer.png)
 
+## Supported displays
+
+**Tested** (in daily use on my own PC):
+
+| Display | Size / resolution | Connection | Protocol in the menu |
+|---|---|---|---|
+| **Turzx 3.5"** (USB serial number `USB35INCHIPS…`) | 3.5", 320 × 480 | USB, COM port | `Turzx` |
+| **XuanFang / Turing Smart Screen Rev. B 3.5"** ("flagship", USB `1A86:5722`) | 3.5", 320 × 480 | USB, COM port | `XuanFang (Rev. B)` |
+| **Ocypus Sigma ES55** (USB `33C3:7789`, firmware 4.1) | 5.5", 960 × 480, upright or lying | USB, COM port | `Ocypus Sigma ES55` |
+
+**Probably working** (same protocol, but not tested by me on real hardware):
+
+- **Larger Turzx USB displays** (USB vendor `1CBE`, "Win207"), e.g. 4.6" 960 × 320, 5" / 5.2" 1280 × 720, 6.2",
+  6.5", 7" / 8" 1280 × 800, 8.8" and 9.2" 1920 × 480, 12.3" 1920 × 720. From a long side of 960 px they get the
+  flexible layout with more values, from 1280 px also the view "Everything". Smaller Turzx USB displays
+  (e.g. 2.1", 2.8", 4") show the 3.5" picture scaled down.
+- **Other HONGTAI / TXW818 displays** with USB vendor `33C3` (same protocol as the ES55), e.g. the Ocypus 3.5" with
+  640 × 480. ASCT Mini reads the size from the display's answer.
+- **Identical 3.5" displays of other brands** that report themselves like the Turzx 3.5" or XuanFang Rev. B.
+
+With **Protokoll → Automatisch** (protocol → automatic) ASCT Mini detects the type from the USB ID and serial
+number. Not supported: displays that only work as a second Windows monitor and displays with other
+protocols. If a display works for you (or doesn't), please open a [GitHub issue](../../issues).
+
 Made by **Tobias Baumann ([@RaptorSDS](https://github.com/RaptorSDS))**. Non-commercial use only, see
 [License](#license).
 
