@@ -7,9 +7,9 @@ internal enum NativeThemeProtocol
 {
     /// <summary>Turzx / Turing 3.5" (serial USB35INCHIPS…), the original protocol of this project.</summary>
     Turzx,
-    /// <summary>XuanFang 3.5" (hardware revision B / flagship). Beta: not yet tested on real hardware.</summary>
+    /// <summary>XuanFang 3.5" (hardware revision B / flagship).</summary>
     XuanFang,
-    /// <summary>Ocypus Sigma ES55 5.5" and other HONGTAI / TXW818 displays (USB 33C3). Beta: tested on one real ES55 (firmware 4.1).</summary>
+    /// <summary>Ocypus Sigma ES55 5.5" and other HONGTAI / TXW818 displays (USB 33C3), tested on one real ES55 (firmware 4.1).</summary>
     Es55
 }
 
