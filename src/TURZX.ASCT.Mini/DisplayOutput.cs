@@ -161,7 +161,7 @@ internal sealed class DisplayOutput : IDisposable
             using INativeThemeDisplaySession session = NativeThemeDisplaySession.Open(protocol, settings.Port, settings.Es55);
             session.Start(shown.Width > shown.Height, settings.Invert, shown.Width, shown.Height, settings.BrightnessByte);
             if (session.Details is { } details)
-                label += $" Beta: {details}";
+                label += $" {details}";
             SetStatus("display.status.sending", false, label);
             session.SendFrame(shown);
             SetStatus("display.status.running", false, label);

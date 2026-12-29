@@ -101,7 +101,7 @@ internal sealed class MiniSettings
 internal sealed class DisplaySlot
 {
     public string Port { get; set; } = "";
-    /// <summary>"auto" (from the USB serial, Turzx if unknown), "turzx", "xuanfang" or "es55" (beta).</summary>
+    /// <summary>"auto" (from the USB serial, Turzx if unknown), "turzx", "xuanfang" or "es55".</summary>
     public string Protocol { get; set; } = "auto";
     /// <summary>ES55 only: length header round each picture, "auto" (from the firmware), "on" or "off".</summary>
     public string Es55Header { get; set; } = "auto";
