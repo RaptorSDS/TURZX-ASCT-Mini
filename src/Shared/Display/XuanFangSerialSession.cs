@@ -7,7 +7,7 @@ using TURZX.StarCitizen.Localization;
 namespace TURZX.WinUsbDisplay.Studio.NativeTheme;
 
 /// <summary>
-/// BETA: XuanFang 3.5" display (hardware revision B / flagship, board "Q002_V2.0").
+/// XuanFang 3.5" display (hardware revision B / flagship, board "Q002_V2.0").
 /// Written from the public protocol description of turing-smart-screen-python (lcd_comm_rev_b);
 /// not yet tested on real hardware.
 /// Every command is a 10-byte frame: command, 8 data bytes, command again.
