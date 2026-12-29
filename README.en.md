@@ -48,9 +48,9 @@ same commands appear in the selected language. See [docs/LOCALIZATION.md](docs/L
   none yet), "keine neuen Daten" (no new data, game hangs).
 - Details (German: game options, user.cfg, privacy): [docs/asct-5.0-einrichtung.md](docs/asct-5.0-einrichtung.md)
 
-## Alpha: Ocypus Sigma ES55 (5.5")
+## Beta: Ocypus Sigma ES55 (5.5")
 
-> 🧪 **Alpha, included in `main`.** Ready-made from release
+> 🧪 **Beta, included in `main`.** Ready-made from release
 > [v2.2.0](../../releases/tag/v2.2.0) on. Works on one real ES55
 > (`VID_33C3&PID_7789`, firmware 4.1); other firmware versions are untested. Use at your own risk.
 
@@ -96,7 +96,7 @@ Then restart Star Citizen.
 | Menu | Effect |
 | --- | --- |
 | **Display 1 / Display 2 → Anschluss** (port) | Pick a COM port or `Aus` (off). Detected displays are labelled (`COM3 (Turzx)`, `COM7 (XuanFang)`), below them large Turzx USB displays (`USB 5.2 inch (1280x720)`). A port always belongs to one display only. |
-| **→ Protokoll** (protocol) | `Automatisch` (automatic, from the USB serial number, otherwise Turzx), `Turzx`, `XuanFang (Rev. B)` or `Ocypus Sigma ES55` (alpha, tested on one device so far, [German notes](docs/es55-display.md)) |
+| **→ Protokoll** (protocol) | `Automatisch` (automatic, from the USB serial number, otherwise Turzx), `Turzx`, `XuanFang (Rev. B)` or `Ocypus Sigma ES55` (beta, tested on one device so far, [German notes](docs/es55-display.md)) |
 | **→ Helligkeit** (brightness) | 0 (dark) to 100 %, applies immediately |
 | **→ Ausrichtung** (orientation) | `Hochkant` (portrait) 320 × 480 (ship top, pilot bottom) or `Quer 90°` (landscape) 480 × 320 (ship left, pilot right) |
 | **→ Um 180° drehen** (turn 180°), **Neu senden** (send again) | reopen the port and send the whole picture |
@@ -210,7 +210,7 @@ Every push and pull request is also test-built (artifacts under **Actions**).
   Cloud Imperium Games.
 - **Star Citizen Wiki API** ([api.star-citizen.wiki](https://api.star-citizen.wiki), [StarCitizenWiki](https://github.com/StarCitizenWiki)):
   list of all ships and vehicles for `ships/ship-kinds.json`.
-- **Ocypus Sigma ES55 (alpha)**: protocol details from [ocypus-screen](https://github.com/bobtale/ocypus-screen) (MIT),
+- **Ocypus Sigma ES55 (beta)**: protocol details from [ocypus-screen](https://github.com/bobtale/ocypus-screen) (MIT),
   [unraid-ocypus-es55-display](https://github.com/sebaestabien/unraid-ocypus-es55-display) (MIT),
   [serial-lcd-panel-client](https://github.com/dinoyoshi/serial-lcd-panel-client) (MIT),
   [Ocypus-muzik-ekrani](https://github.com/bekirakcagoz/Ocypus-muzik-ekrani) (MIT),
