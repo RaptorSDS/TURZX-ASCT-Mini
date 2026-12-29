@@ -63,9 +63,9 @@ Rückfallebene). Fehlende Schlüssel oder Dateien fallen auf Englisch zurück. F
 - Neue Hinweise auf dem Display: „Passphrase falsch“, „keine Passphrase im Spiel“, „keine neuen Daten“ (Spiel hängt).
 - Ausführlich (Spieloptionen, user.cfg, Datenschutz): [docs/asct-5.0-einrichtung.md](docs/asct-5.0-einrichtung.md)
 
-## Alpha: Ocypus Sigma ES55 (5,5")
+## Beta: Ocypus Sigma ES55 (5,5")
 
-> 🧪 **Alpha, in `main` enthalten.** Fertig gebaut ab Release
+> 🧪 **Beta, in `main` enthalten.** Fertig gebaut ab Release
 > [v2.2.0](../../releases/tag/v2.2.0). Läuft an einem echten ES55
 > (`VID_33C3&PID_7789`, Firmware 4.1), andere Firmware-Stände sind nicht getestet. Benutzung auf eigenes Risiko.
 
@@ -110,7 +110,7 @@ Danach Star Citizen neu starten.
 | Menü | Wirkung |
 | --- | --- |
 | **Display 1 / Display 2 → Anschluss** | COM-Port wählen oder `Aus`. Erkannte Displays stehen dabei (`COM3 (Turzx)`, `COM7 (XuanFang)`), darunter große Turzx-USB-Displays (`USB 5.2 inch (1280x720)`). Ein Anschluss gehört immer nur einem Display. |
-| **→ Protokoll** | `Automatisch` (aus der USB-Seriennummer, sonst Turzx), `Turzx`, `XuanFang (Rev. B)` oder `Ocypus Sigma ES55` (Alpha, bisher an einem Gerät getestet, siehe [docs/es55-display.md](docs/es55-display.md)) |
+| **→ Protokoll** | `Automatisch` (aus der USB-Seriennummer, sonst Turzx), `Turzx`, `XuanFang (Rev. B)` oder `Ocypus Sigma ES55` (Beta, bisher an einem Gerät getestet, siehe [docs/es55-display.md](docs/es55-display.md)) |
 | **→ Helligkeit** | 0 (dunkel) bis 100 %, wirkt sofort |
 | **→ Ausrichtung** | `Hochkant` 320 × 480 (Schiff oben, Pilot unten) oder `Quer 90°` 480 × 320 (Schiff links, Pilot rechts) |
 | **→ Um 180° drehen**, **Neu senden** | Anschluss neu öffnen und ganzes Bild senden |
@@ -208,7 +208,7 @@ Jeder Push und Pull Request wird außerdem probeweise gebaut (Artefakte unter **
   Cloud Imperium Games.
 - **Star Citizen Wiki API** ([api.star-citizen.wiki](https://api.star-citizen.wiki), [StarCitizenWiki](https://github.com/StarCitizenWiki)):
   Liste aller Schiffe und Fahrzeuge für `ships/ship-kinds.json`.
-- **Ocypus Sigma ES55 (Alpha)**: Protokollangaben aus [ocypus-screen](https://github.com/bobtale/ocypus-screen) (MIT),
+- **Ocypus Sigma ES55 (Beta)**: Protokollangaben aus [ocypus-screen](https://github.com/bobtale/ocypus-screen) (MIT),
   [unraid-ocypus-es55-display](https://github.com/sebaestabien/unraid-ocypus-es55-display) (MIT),
   [serial-lcd-panel-client](https://github.com/dinoyoshi/serial-lcd-panel-client) (MIT),
   [Ocypus-muzik-ekrani](https://github.com/bekirakcagoz/Ocypus-muzik-ekrani) (MIT),
