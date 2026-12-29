@@ -65,15 +65,16 @@ Rückfallebene). Fehlende Schlüssel oder Dateien fallen auf Englisch zurück. F
 
 ## Alpha: Ocypus Sigma ES55 (5,5")
 
-> 🧪 **Nur in diesem Branch (`alpha/es55`), nicht in `main` und nicht in den Releases.** Noch nicht an echter Hardware
-> getestet, bisher nur gegen ein simuliertes Display. Benutzung auf eigenes Risiko.
+> 🧪 **Alpha, in `main` enthalten.** Fertig gebaut bisher nur als Vorabversion
+> [v2.1.0-es55-alpha](../../releases/tag/v2.1.0-es55-alpha), noch nicht in v2.1.0. Windows erkennt ein echtes ES55 unter
+> `VID_33C3&PID_7789`; die Bildausgabe ist bisher nur gegen ein simuliertes Display getestet. Benutzung auf eigenes Risiko.
 
 - Unterstützt das **Ocypus Sigma ES55** (5,5", 960 × 480, USB-ID `33C3:7789`), standardmäßig **hochkant** (480 × 960),
   z. B. neben dem Bildschirm; quer geht auch.
 - Neue Ansicht **Alles**: Schiff, Spieler und darunter Standort, Quantum-Ziel mit Distanz und Restzeit, Mission,
   FPS, Server-FPS und Ping (die unteren Werte ab Star Citizen 5.0).
 - Vorher **Ocypus Display** beenden, dann im Tray-Menü **Display 1 → Anschluss → `COMx (ES55)`** wählen.
-- Ausprobieren: diesen Branch [selbst bauen](#selbst-bauen). Rückmeldungen gern als [GitHub-Issue](../../issues), am besten mit
+- Ausprobieren: Vorabversion laden oder `main` [selbst bauen](#selbst-bauen). Rückmeldungen gern als [GitHub-Issue](../../issues), am besten mit
   der Statuszeile aus dem Menü (Modell und Firmware).
 - Einrichtung, Fehlersuche und Protokoll: [docs/es55-display.md](docs/es55-display.md)
 
@@ -109,7 +110,7 @@ Danach Star Citizen neu starten.
 | Menü | Wirkung |
 | --- | --- |
 | **Display 1 / Display 2 → Anschluss** | COM-Port wählen oder `Aus`. Erkannte Displays stehen dabei (`COM3 (Turzx)`, `COM7 (XuanFang)`), darunter große Turzx-USB-Displays (`USB 5.2 inch (1280x720)`). Ein Anschluss gehört immer nur einem Display. |
-| **→ Protokoll** | `Automatisch` (aus der USB-Seriennummer, sonst Turzx), `Turzx`, `XuanFang (Rev. B)` oder `Ocypus Sigma ES55` (Alpha, noch nicht an echter Hardware getestet, siehe [docs/es55-display.md](docs/es55-display.md)) |
+| **→ Protokoll** | `Automatisch` (aus der USB-Seriennummer, sonst Turzx), `Turzx`, `XuanFang (Rev. B)` oder `Ocypus Sigma ES55` (Alpha, Bildausgabe noch nicht an echter Hardware getestet, siehe [docs/es55-display.md](docs/es55-display.md)) |
 | **→ Helligkeit** | 0 (dunkel) bis 100 %, wirkt sofort |
 | **→ Ausrichtung** | `Hochkant` 320 × 480 (Schiff oben, Pilot unten) oder `Quer 90°` 480 × 320 (Schiff links, Pilot rechts) |
 | **→ Um 180° drehen**, **Neu senden** | Anschluss neu öffnen und ganzes Bild senden |

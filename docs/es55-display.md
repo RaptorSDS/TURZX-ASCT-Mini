@@ -1,7 +1,7 @@
 # Ocypus Sigma ES55 (5,5", 960 x 480) – Alpha
 
-ASCT Mini kann Bilder an das ES55 schicken. Status: **Alpha, von uns noch nicht an echter Hardware getestet**, nur gegen
-ein simuliertes Display. Das Protokoll selbst ist gesichert: Zwei unabhängige Projekte für das ES55
+ASCT Mini kann Bilder an das ES55 schicken. Status: **Alpha**. Windows erkennt ein echtes ES55 unter
+`USB\VID_33C3&PID_7789`, die Bildausgabe ist bisher nur gegen ein simuliertes Display getestet. Das Protokoll selbst ist gesichert: Zwei unabhängige Projekte für das ES55
 ([ocypus-screen](https://github.com/bobtale/ocypus-screen), [unraid-ocypus-es55-display](https://github.com/sebaestabien/unraid-ocypus-es55-display))
 nennen dieselbe USB-ID `33C3:7789` und dieselbe Übertragung (COM-Port, JPEG-Vollbilder mit Längen-Header und Prüfsumme).
 
@@ -63,5 +63,5 @@ geschrieben und enthält keine Dateien oder Codeteile daraus. Danke an alle Auto
 
 ## Offen
 
-- Test am echten Display, Modell und Firmware des ES55
+- Bildausgabe am echten Display, Modell und Firmware des ES55 (die USB-ID ist bestätigt)
 - Wirkt der Helligkeitsbefehl (`03`)? Ein ES55-Projekt benutzt ihn, das andere dunkelt das Bild ab.
