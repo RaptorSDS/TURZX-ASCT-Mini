@@ -229,7 +229,9 @@ internal sealed partial class FlexDashboard : IDisposable
 
     // ---------------------------------------------------------------- ship
 
-    private void DrawShip(Graphics g, RectangleF box, IReadOnlyDictionary<string, object>? v, bool dimmed, bool blinkOn)
+    /// <param name="stacked">One column over the whole width: large ring, bars, warning lights right below them, chips.</param>
+    private void DrawShip(Graphics g, RectangleF box, IReadOnlyDictionary<string, object>? v, bool dimmed, bool blinkOn,
+        bool stacked = false)
     {
         // Header: ship name, master mode.
         Fill(g, Panel, box.X, box.Y, box.Width, HeaderH);
@@ -255,7 +257,9 @@ internal sealed partial class FlexDashboard : IDisposable
         Block maker = MakerBlock(v);
 
         float ratio = body.Width / Math.Max(1, body.Height);
-        if (ratio >= 1.9f)
+        if (stacked)
+            Column(g, body, [Row(ring, instruments, 0.6f), bars, lamps, chips]);
+        else if (ratio >= 1.9f)
         {
             // Very wide (e.g. 4.6" Turzx 960 x 320): ring | instruments | bars, chips, lamps.
             float c1 = body.Width * 0.27f, c2 = body.Width * 0.25f;
@@ -303,11 +307,12 @@ internal sealed partial class FlexDashboard : IDisposable
         return Bars(list, v, dimmed);
     }
 
-    private Block Bars((string Caption, string Key)[] list, IReadOnlyDictionary<string, object> v, bool dimmed) => new(
-        (g, w) => (w >= 230 ? (list.Length + 1) / 2 : list.Length) * 32 - 4,
+    /// <param name="twoFrom">Width from which the bars stand in two columns.</param>
+    private Block Bars((string Caption, string Key)[] list, IReadOnlyDictionary<string, object> v, bool dimmed, float twoFrom = 230) => new(
+        (g, w) => (w >= twoFrom ? (list.Length + 1) / 2 : list.Length) * 32 - 4,
         (g, r) =>
         {
-            int cols = r.Width >= 230 ? 2 : 1;
+            int cols = r.Width >= twoFrom ? 2 : 1;
             float cw = (r.Width - (cols - 1) * 10) / cols;
             for (int i = 0; i < list.Length; i++)
                 HBar(g, r.X + i % cols * (cw + 10), r.Y + i / cols * 32, cw, list[i].Caption, Frac(v, list[i].Key), dimmed);

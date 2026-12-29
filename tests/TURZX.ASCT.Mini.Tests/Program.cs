@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using TURZX.StarCitizen.Bridge;
+using TURZX.StarCitizen.Bridge.Telemetry;
 using TURZX.StarCitizen.Localization;
 using TURZX.StarCitizen.Mini;
 
@@ -206,6 +207,42 @@ internal static class Program
             Equal(new Size(960, 320), picture.Size, $"render: German flexible page {part}");
             picture.Save(Path.Combine(outDir, $"flex-de-{part}.png"));
         }
+        using (Bitmap upright = flex.Render(values, FlexDashboard.Part.All, 480, 960))
+        {
+            Equal(new Size(480, 960), upright.Size, "render: German view All upright (ES55)");
+            upright.Save(Path.Combine(outDir, "flex-de-All-upright.png"));
+        }
+        ContractDetailsAreKept();
+    }
+
+    /// <summary>The game sends the contract details in one frame per revision; the screen looks only once a second.</summary>
+    private static void ContractDetailsAreKept()
+    {
+        var live = new LiveState();
+        live.Connected(true);
+        static TelemetryStreamResponse Frame(uint revision, string? title) => new()
+        {
+            Actor = new()
+            {
+                State = new() { TrackedContract = new() { Revision = revision, Details = title is null ? null : new() { Title = title } } },
+            },
+        };
+        string? Mission()
+        {
+            (TelemetryStreamResponse? frame, string state, _) = live.Snapshot();
+            return TelemetryValues.From(frame, state, null).TryGetValue("mission", out object? o) ? (string)o : null;
+        }
+
+        live.Update(Frame(3, "First"));
+        for (int i = 0; i < 20; i++) live.Update(Frame(3, null));
+        Equal("First", Mission(), "contract: details kept although the screen missed their frame");
+        live.Update(Frame(4, null));
+        Equal(null, Mission(), "contract: no old details for a new revision");
+        live.Update(Frame(4, "Second"));
+        live.Update(Frame(4, null));
+        Equal("Second", Mission(), "contract: details of the new revision");
+        live.Update(new TelemetryStreamResponse { Actor = new() { State = new() } });
+        Equal(null, Mission(), "contract: nothing tracked");
     }
 
     private static void Check(bool condition, string name)
