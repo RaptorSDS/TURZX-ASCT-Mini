@@ -18,6 +18,8 @@ namespace TURZX.StarCitizen.Mini;
 internal sealed class MiniTray : ApplicationContext
 {
     private const string Title = "TURZX ASCT Mini";
+    /// <summary>Set by the release build from its tag; 0.0.0 = own build.</summary>
+    private static readonly string AppVersion = typeof(MiniTray).Assembly.GetName().Version?.ToString(3) ?? "?";
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string RunValue = "TURZX ASCT Mini";
     /// <summary>Autostart entry of versions before the rename to ASCT (Dec 2026).</summary>
@@ -46,7 +48,7 @@ internal sealed class MiniTray : ApplicationContext
         icon = new NotifyIcon
         {
             Icon = TrayIcon(),
-            Text = Title,
+            Text = $"{Title} {AppVersion}",
             ContextMenuStrip = menu,
             Visible = true
         };
@@ -206,7 +208,7 @@ internal sealed class MiniTray : ApplicationContext
 
     private void UpdateTooltip()
     {
-        string text = $"{Title}\nSC: {StateText()}\n" + string.Join("\n", outputs.Select(o => o.ToString()));
+        string text = $"{Title} {AppVersion}\nSC: {StateText()}\n" + string.Join("\n", outputs.Select(o => o.ToString()));
         icon.Text = text.Length > 127 ? text[..127] : text;
     }
 
@@ -252,6 +254,7 @@ internal sealed class MiniTray : ApplicationContext
             language.DropDownItems.Add(new ToolStripMenuItem(Localizer.DisplayName(code), null, (_, _) => ChangeLanguage(code))
                 { Checked = preference.Equals(code, StringComparison.OrdinalIgnoreCase) });
         menu.Items.Add(language);
+        menu.Items.Add(new ToolStripMenuItem(Localizer.F("tray.version", AppVersion)) { Enabled = false });
         menu.Items.Add(Localizer.T("tray.exit"), null, (_, _) => ExitThread());
     }
 
