@@ -360,7 +360,8 @@ internal sealed class MiniTray : ApplicationContext
         {
             ("both", Localizer.T(flex ? "part.both" : "part.both_35")), ("ship", Localizer.T("part.ship")), ("player", Localizer.T("part.player")),
             ("nav", Localizer.T("part.nav")), ("flight", Localizer.T("part.flight")), ("perf", Localizer.T("part.perf")),
-            ("mission", Localizer.T("part.mission")),
+            ("mission", Localizer.T("part.mission")), ("quantum", Localizer.T("part.quantum")),
+            ("ship_min", Localizer.T("part.ship_min")), ("player_min", Localizer.T("part.player_min")),
         }.Concat(slot.CanShowAll ? [("all", Localizer.T("part.all"))] : Array.Empty<(string, string)>()))
             view.DropDownItems.Add(new ToolStripMenuItem(text, null, (_, _) => Change(index, s => s.View = value))
                 { Checked = slot.View.Equals(value, StringComparison.OrdinalIgnoreCase) });

@@ -18,7 +18,7 @@ internal sealed partial class FlexDashboard : IDisposable
 {
     /// <summary>Both, Ship, Player: the ASCT Mini set. Nav, Flight, Perf, Mission: single pages for SC 5.0 data
     /// (FlexPages.cs). All: everything on one tall display (FlexExtended.cs), not offered in ASCT Web.</summary>
-    public enum Part { Both, Ship, Player, Nav, Flight, Perf, Mission, All }
+    public enum Part { Both, Ship, Player, Nav, Flight, Perf, Mission, All, ShipMin, PlayerMin, Quantum }
 
     /// <summary>"both", "ship", "player", "nav", "flight", "perf", "mission" (also German names) to a part.</summary>
     public static Part ParsePart(string? name) => (name ?? "").Trim().ToLowerInvariant() switch
@@ -29,6 +29,9 @@ internal sealed partial class FlexDashboard : IDisposable
         "flight" or "flug" or "instruments" => Part.Flight,
         "perf" or "performance" => Part.Perf,
         "mission" or "contract" => Part.Mission,
+        "ship_min" or "schiff_minimal" => Part.ShipMin,
+        "player_min" or "spieler_minimal" => Part.PlayerMin,
+        "quantum" or "qt" => Part.Quantum,
         _ => Part.Both,
     };
 
@@ -145,6 +148,15 @@ internal sealed partial class FlexDashboard : IDisposable
                 break;
             case Part.All:
                 DrawAll(g, all, v, shipValues, dimmed, blinkOn);
+                break;
+            case Part.ShipMin:
+                DrawShipMin(g, all, shipValues, dimmed);
+                break;
+            case Part.PlayerMin:
+                DrawPlayerMin(g, all, v);
+                break;
+            case Part.Quantum:
+                DrawQuantum(g, all, shipValues, dimmed);
                 break;
             default:
                 if (w >= h * 1.15f)

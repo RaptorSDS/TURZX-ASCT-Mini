@@ -172,7 +172,7 @@ for doors, limiter, gravity compensation, transform, night vision, gimbal lock, 
 | Menu | Effect |
 | --- | --- |
 | **→ Layout** | `Flexibel wie ASCT Web` (flexible like ASCT Web, default) or `3,5"-Bild hochskaliert` (3.5" picture scaled up, aspect ratio kept, rest black) |
-| **→ View** | **Branch `multipage`:** on every display, 3.5" too: `Both` (the screen as before), `Ship`, `Player`, `Navigator`, `Flight instruments`, `Performance`, `Mission`; from 5" also `Everything`. It always starts with `Both` as before (branch `main`: flexible layout only `Both`/`Ship`/`Player`, from 5" `Everything`) |
+| **→ View** | **Branch `multipage`:** on every display, 3.5" too: `Both` (the screen as before), `Ship`, `Player`, `Navigator`, `Flight instruments`, `Performance`, `Mission`, `Quantum travel only`, `Ship minimal` (ship picture with shield ring, shields, hull), `Player minimal` (health, O2, food, water); from 5" also `Everything`. It always starts with `Both` as before (branch `main`: flexible layout only `Both`/`Ship`/`Player`, from 5" `Everything`) |
 | **→ Ausrichtung** (orientation) | `Quer` (landscape) e.g. for the 4.6" bar (960 × 320), `Hochkant` (portrait) for an upright display |
 
 The picture is sent as JPEG whenever something changes. This needs the WinUSB driver of the Turzx software. This
