@@ -114,9 +114,8 @@ internal sealed class DisplaySlot
     /// <summary>Large USB displays and the ES55 (long side 960 px or more): "flex" = the ASCT Web layout drawn at the panel's own
     /// resolution with the extra values, "scaled" = the 3.5" screen scaled up.</summary>
     public string Layout { get; set; } = "flex";
-    /// <summary>Branch multipage, every display: "both", "ship", "player", "nav", "flight", "perf", "mission"; from 5" also "all".
-    /// New and old settings start with "both", the screen from before; another view only when the user picks it.
-    /// On a 3.5" display (and the scaled layout) "both" is the 3.5" screen, every other view a page drawn at 320 x 480.</summary>
+    /// <summary>Flexible layout only: "both", "ship", "player" or, from 5", "all" (also place, quantum travel, mission,
+    /// performance). New and old settings start with "both", the screen from before; "all" only when the user picks it.</summary>
     public string View { get; set; } = "both";
 
     /// <summary>Smallest long side (px) that gets the flexible layout: 4.6" (960 x 320) and up.</summary>
@@ -147,16 +146,18 @@ internal sealed class DisplaySlot
     internal Size? FlexSize()
     {
         if (!UsesFlex || PanelSize() is not { } panel)
-            return Part == FlexDashboard.Part.Both ? null : Landscape ? new Size(480, 320) : new Size(320, 480);
+            return null;
         int longSide = Math.Max(panel.Width, panel.Height), shortSide = Math.Min(panel.Width, panel.Height);
         return Landscape ? new Size(longSide, shortSide) : new Size(shortSide, longSide);
     }
 
-    internal FlexDashboard.Part Part => View.Equals("all", StringComparison.OrdinalIgnoreCase)
-        ? CanShowAll ? FlexDashboard.Part.All : FlexDashboard.Part.Both : FlexDashboard.ParsePart(View);
-
-    /// <summary>Displays up to 5.2" (long side 1280 px or less): the SC 5.0 pages in their short form, larger values.</summary>
-    internal static bool Compact(Size size) => Math.Max(size.Width, size.Height) <= MoreInfoMinLongSide;
+    internal FlexDashboard.Part Part => View.ToLowerInvariant() switch
+    {
+        "ship" => FlexDashboard.Part.Ship,
+        "player" => FlexDashboard.Part.Player,
+        "all" when CanShowAll => FlexDashboard.Part.All,
+        _ => FlexDashboard.Part.Both
+    };
 
     internal DisplaySlot Copy() => (DisplaySlot)MemberwiseClone();
 
