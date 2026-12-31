@@ -213,6 +213,34 @@ internal static class Program
             upright.Save(Path.Combine(outDir, "flex-de-All-upright.png"));
         }
         ContractDetailsAreKept();
+        QuantumDestinationIsKept();
+    }
+
+    /// <summary>A frame without the destination while travelling keeps the last one; distance and time still show.</summary>
+    private static void QuantumDestinationIsKept()
+    {
+        static TelemetryStreamResponse Frame(QuantumTravelState state, string? dest, double? dist) => new()
+        {
+            Vehicle = new()
+            {
+                State = new()
+                {
+                    QuantumTravel = new()
+                    {
+                        State = state,
+                        Destination = dest is null ? null : new() { DisplayName = dest },
+                        RemainingDistanceM = dist ?? 0,
+                    },
+                },
+            },
+        };
+        static string? Dest(TelemetryStreamResponse f) =>
+            TelemetryValues.From(f, "ship", null).TryGetValue("qt_dest", out object? o) ? (string)o : null;
+
+        Equal("Orison", Dest(Frame(QuantumTravelState.Aligning, "Orison", null)), "quantum: destination while aligning");
+        Equal("Orison", Dest(Frame(QuantumTravelState.Traveling, null, 125000)), "quantum: destination kept while travelling");
+        Equal(null, Dest(Frame(QuantumTravelState.Idle, null, null)), "quantum: no destination when idle");
+        Equal(null, Dest(Frame(QuantumTravelState.Traveling, null, 5000)), "quantum: no old destination after idle");
     }
 
     /// <summary>The game sends the contract details in one frame per revision; the screen looks only once a second.</summary>

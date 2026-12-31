@@ -91,11 +91,13 @@ internal sealed partial class FlexDashboard
             : ((string?)null, Dim);
         PageHeader(g, box, (Str(v, "location") ?? Localizer.T("all.unknown_location")).ToUpperInvariant(), badge, badgeColor);
 
-        double? eta = Dbl(q, "qt_eta");
+        double? eta = Dbl(q, "qt_eta"), dist = Dbl(q, "qt_dist");
+        // Distance and time whenever the game sends them, also when the destination is not named.
+        string distEta = dist is null && eta is null ? "-" : $"{Far(dist)} · {Duration(eta)}";
         var blocks = new List<Block>
         {
             Line2(Localizer.T("nav.quantum_target"), Str(q, "qt_dest")?.ToUpperInvariant() ?? Localizer.T("nav.no_target"), Str(q, "qt_dest") is null ? Dim : Accent,
-                Localizer.T("all.distance_eta"), Str(q, "qt_dest") is null ? "-" : $"{Far(Dbl(q, "qt_dist"))} · {Duration(eta)}", Text),
+                Localizer.T("all.distance_eta"), distEta, Text),
         };
 
         if (Str(v, "mission") is { } mission)

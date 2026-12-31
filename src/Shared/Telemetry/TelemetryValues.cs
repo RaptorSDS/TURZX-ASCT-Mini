@@ -17,6 +17,7 @@ internal static class TelemetryValues
 
     // Quantum travel progress: the largest remaining distance seen for the current destination.
     private static string? qtDestination;
+    private static string? qtLastDestination;
     private static double qtStartDistance;
 
     /// <summary>Names of the shield faces in the order SC sends them. Official (types.proto of cig-oss/
@@ -186,6 +187,12 @@ internal static class TelemetryValues
         v["qt_spool"] = Math.Clamp((double)q.SpoolRatio, 0, 1);
         v["qt_calib"] = Math.Clamp((double)q.CalibrationRatio, 0, 1);
         string? dest = q.Destination is { } d ? Place(d) : null;
+        // The game may leave the destination out of single frames while aligning or travelling (StarDeck keeps the
+        // last one too): keep the last named destination until the drive is idle again without one.
+        bool underway = q.State is QuantumTravelState.Aligning or QuantumTravelState.Traveling;
+        if (dest is not null) qtLastDestination = dest;
+        else if (underway) dest = qtLastDestination;
+        else qtLastDestination = null;
         if (dest is not null) v["qt_dest"] = dest;
         if (q.HasEtaSeconds && q.EtaSeconds >= 0 && q.EtaSeconds < NoValue) v["qt_eta"] = Math.Round(q.EtaSeconds);
         if (q.HasRemainingDistanceM && q.RemainingDistanceM >= 0 && q.RemainingDistanceM < NoValue)
